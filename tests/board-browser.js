@@ -131,8 +131,8 @@ async function open(page,id='board-a') {
     await scenario('BOARD-UI-13 paired exercises appear next to each other on the shared board',async({teacher,student})=>{
       await teacher.click('#bdFigBtn');
       const advanced=teacher.locator('[data-fig^="g5-advanced-"]');
-      assert.equal(await advanced.count(),4);
-      for(const image of await advanced.locator('img').all())await image.evaluate(im=>im.decode());
+      assert.equal(await advanced.count(),8);
+      for(const image of await advanced.locator('img').all())await image.evaluate(im=>{im.loading='eager';return im.decode();});
       const groups=teacher.locator('#bdFigs .grid.pair');
       const names=Array.from({length:5},(_,i)=>['a','b'].map(v=>'g5-pair-'+(i+1)+v+'.svg'));
       assert.deepEqual(await groups.evaluateAll(gs=>gs.map(g=>[...g.querySelectorAll('button')].map(b=>b.dataset.fig))),names);
@@ -148,6 +148,14 @@ async function open(page,id='board-a') {
       assert.equal(b.src,'fig:g5-pair-5b.svg');
       assert(b.x>a.x+a.ww);
       assert.equal(b.y,a.y);
+      for(const n of [5,6,7,8]){
+        await teacher.click('#bdFigBtn');
+        await teacher.locator('[data-fig="g5-advanced-'+n+'.svg"]').click();
+      }
+      await flush(teacher);
+      await student.waitForFunction(()=>window.__board.els().length===6);
+      assert.deepEqual((await objects(student)).slice(2).map(e=>e.src),
+        [5,6,7,8].map(n=>'fig:g5-advanced-'+n+'.svg'));
     },true);
     await scenario('BOARD-UI-11 pupil sees continuous writing despite silent realtime loss',async({teacher,student})=>{
       await teacher.waitForFunction(()=>document.querySelector('#bdPeer').textContent.includes('Ученик на доске'));

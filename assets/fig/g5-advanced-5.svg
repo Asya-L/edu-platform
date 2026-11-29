@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="484" viewBox="0 0 270 242" role="img" aria-label="Исходный чертёж к задаче С5"><title>Исходный чертёж к задаче С5</title>
+<g fill="none" stroke-linejoin="round">
+<path d="M36 155L225 115" stroke="#746886" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M36 155L145 166 M145 166L225 115 M225 115L184 25 M145 166L184 25 M36 155L184 25" stroke="#302650" stroke-width="1.6"/>
+</g><g font-family="system-ui,sans-serif" font-size="13" font-weight="650" paint-order="stroke" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+<text x="20" y="168" fill="#302650">A</text><text x="144" y="183" fill="#302650">B</text><text x="232" y="120" fill="#302650">C</text><text x="170" y="19" fill="#302650">D</text>
+<circle cx="101.4" cy="161.6" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="107.4" y="175.6" fill="#6826ad">M</text><circle cx="111.6" cy="139" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="105.6" y="131" fill="#6826ad">N</text><circle cx="164.5" cy="95.5" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="171.5" y="101.5" fill="#6826ad">P</text>
+</g></svg>

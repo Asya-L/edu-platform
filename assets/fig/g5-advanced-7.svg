@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="420" viewBox="0 0 270 210" role="img" aria-label="Исходный чертёж к задаче С7"><title>Исходный чертёж к задаче С7</title>
+<g fill="none" stroke-linejoin="round">
+<path d="M229 105L117 105 M117 105L117 23 M44 172L117 105" stroke="#746886" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M44 172L156 172 M156 172L156 90 M44 90L156 90 M44 172L44 90 M156 172L229 105 M229 105L229 23 M156 90L229 23 M229 23L117 23 M44 90L117 23" stroke="#302650" stroke-width="1.6"/>
+</g><g font-family="system-ui,sans-serif" font-size="13" font-weight="650" paint-order="stroke" stroke="#fff" stroke-width="2" stroke-linejoin="round">
+<text x="28" y="183" fill="#302650">A</text><text x="155" y="189" fill="#302650">B</text><text x="237" y="111" fill="#302650">C</text><text x="102" y="119" fill="#302650">D</text><text x="25" y="86" fill="#302650">A₁</text><text x="139" y="86" fill="#302650">B₁</text><text x="236" y="28" fill="#302650">C₁</text><text x="98" y="17" fill="#302650">D₁</text>
+<circle cx="180.333" cy="149.667" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="186.333" y="162.667" fill="#6826ad">M</text><circle cx="117" cy="77.667" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="124" y="70.667" fill="#6826ad">N</text><circle cx="81.333" cy="90" r="4.3" fill="#6826ad" stroke="white" stroke-width="1.05"/><text x="66.333" y="105" fill="#6826ad">P</text>
+</g></svg>

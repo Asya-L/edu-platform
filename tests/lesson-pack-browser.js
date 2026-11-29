@@ -19,6 +19,13 @@ async function checkTeacherPdfs(browser){
  const key=randomBytes(32), iv=randomBytes(12), cipher=createCipheriv('aes-256-gcm',key,iv);
  const lesson=JSON.stringify({title:'Урок 5',html:'<main><h2 id="practice">Задачи урока</h2></main>'});
  const pack=Buffer.concat([iv,cipher.update(lesson),cipher.final(),cipher.getAuthTag()]);
+ const answersKey=randomBytes(32), answersIv=randomBytes(12);
+ const answersCipher=createCipheriv('aes-256-gcm',answersKey,answersIv);
+ const answerFixtures=Object.fromEntries(Array.from({length:8},(_,i)=>{
+  const n=i+1;
+  return ['g5-advanced-'+n,'<p>Проверочный ответ С'+n+'</p><svg aria-label="Готовое сечение"><path d="M0 0L4 4"/></svg><ol><li>Первая проверка</li></ol>'];
+ }));
+ const answersPack=Buffer.concat([answersIv,answersCipher.update(JSON.stringify(answerFixtures)),answersCipher.final(),answersCipher.getAuthTag()]);
  const pdfs=[
   ['g5-paired-sections','g5-pairs-solutions','Парные сечения — разбор учителя.pdf'],
   ['g5-advanced-sections','g5-advanced-solutions','Сложные сечения — разбор учителя.pdf'],
@@ -29,6 +36,7 @@ async function checkTeacherPdfs(browser){
  try {
   await ctx.route(/googleapis|gstatic/,r=>r.abort());
   await ctx.route('**/t/g5.bin?*',r=>r.fulfill({body:pack}));
+  await ctx.route('**/t/g5-advanced-notes.bin?*',r=>r.fulfill({body:answersPack}));
   await ctx.addInitScript(require('./mock.js')(key.toString('base64'),{},{}));
   await ctx.addInitScript(files=>{
    sessionStorage.setItem('mockSessionTab',JSON.stringify({user:{id:'u1',email:'teacher@test.local'}}));
@@ -54,7 +62,19 @@ async function checkTeacherPdfs(browser){
    assert.equal(download.suggestedFilename(),filename);
    assert.deepEqual(fs.readFileSync(await download.path()),bytes(id));
   }
-  console.log('PASS LESSON-UI: teacher can download private solutions from lesson 5');
+  await page.evaluate(key=>localStorage.setItem('mockContentKeys',JSON.stringify({g5_advanced_content_key:key})),answersKey.toString('base64'));
+  await page.reload();
+  await page.waitForSelector('#g5-advanced-solutions[href]');
+  assert.equal(await page.locator('#section-advanced .g5-construction').count(),8);
+  assert.equal(await page.locator('#section-advanced .g5-construction svg').count(),8);
+  await page.locator('#g5-advanced-solutions').click();
+  await page.waitForSelector('#g5-advanced-answer-1[open]');
+  assert(await page.getByText('Проверочный ответ С1',{exact:true}).isVisible());
+  await page.goto(SITE+'t.html#g5/g5-advanced-answer-8');
+  await page.waitForSelector('#g5-advanced-answer-8[open]');
+  assert(await page.getByText('Проверочный ответ С8',{exact:true}).isVisible());
+  assert.equal(await page.locator('#section-advanced button#g5-advanced-solutions').count(),0);
+  console.log('PASS LESSON-UI: eight protected drawings and solutions open inline; legacy PDF fallback works');
  } finally {await ctx.close();}
 }
 (async()=>{
@@ -90,7 +110,7 @@ async function checkTeacherPdfs(browser){
   }
   console.log('PASS LESSON-UI-01: 4 lessons, 40 slides, 4 printable worksheets and 8 self-checks work for a pupil');
   const pupilAnswerRequests=[];
-  p.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/t/g5-section-solutions.bin'))pupilAnswerRequests.push(req.url());});
+  p.on('request',req=>{if(/\/t\/g5-(section-solutions|advanced-notes)\.bin$/.test(new URL(req.url()).pathname))pupilAnswerRequests.push(req.url());});
   await p.setViewportSize({width:390,height:844});
   await p.goto(SITE+'g5.html#section-practice');
   await p.getByRole('link',{name:'Тест к уроку',exact:true}).click();
@@ -111,11 +131,12 @@ async function checkTeacherPdfs(browser){
   assert.equal(await p.locator('#g5-homework-v2-solutions').count(),0);
   const advanced=p.locator('#section-advanced img');
   assert.deepEqual(await advanced.evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src'))),
-    Array.from({length:4},(_,i)=>'assets/fig/g5-advanced-'+(i+1)+'.svg'));
+    Array.from({length:8},(_,i)=>'assets/fig/g5-advanced-'+(i+1)+'.svg'));
+  assert.equal(await p.locator('#section-advanced .g5-construction, #section-advanced svg').count(),0);
   assert.equal(pupilAnswerRequests.length,0);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'g5 mobile overflow');
   await p.setViewportSize({width:1280,height:900});
-  console.log('PASS LESSON-UI: 14 drawings in lesson 5; pupil does not load the teacher explanations');
+  console.log('PASS LESSON-UI: pupil sees all eight advanced conditions and no teacher explanations');
   await p.goto(SITE+'t.html#a18');await p.waitForURL('**/index.html');
   console.log('PASS LESSON-UI-02: pupil cannot enter teacher materials');
   await p.evaluate(()=>{localStorage.setItem('mockSession',JSON.stringify({user:{id:'u1',email:'teacher@test.local'}}));localStorage.setItem('ws.student','s1');});

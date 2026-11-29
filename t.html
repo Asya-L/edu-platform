@@ -262,7 +262,7 @@ function addG5PdfButton(block,pdf){
   control.appendChild(button); block.querySelector('h2').after(control);
 }
 view.addEventListener('click', async function(ev){
-  var button = ev.target.closest('#g5-pairs-solutions, #g5-advanced-solutions, #g5-homework-v2-solutions');
+  var button = ev.target.closest('#g5-pairs-solutions, button#g5-advanced-solutions, #g5-homework-v2-solutions');
   if (!button || button.disabled) return;
   var pdf = cur === 'g5' && g5Pdfs.find(function(item){ return item.button === button.id; });
   if (!pdf) return;
@@ -284,13 +284,27 @@ view.addEventListener('click', async function(ev){
     alertBox('Разбор не открылся. Проверьте, что вы вошли как учитель, и попробуйте ещё раз.');
   } finally { button.disabled = false; }
 });
+function addG5AdvancedSolutions(block, solutions){
+  var tasks = Array.from(block.querySelectorAll('article[id^="g5-advanced-"]'));
+  if (!solutions || !tasks.length || !tasks.every(function(task){ return typeof solutions[task.id] === 'string'; })) return false;
+  block.querySelector('h2').insertAdjacentHTML('afterend','<p><a id="g5-advanced-solutions" href="#g5-advanced-answer-1">Открыть разбор С1</a>. Под каждой задачей есть шаги построения и готовый чертёж.</p>');
+  tasks.forEach(function(task){
+    var note = teacherNote(task.id.replace('advanced-', 'advanced-answer-'), 'Построение и готовый чертёж', solutions[task.id]);
+    note.classList.add('g5-construction');
+    task.append(note);
+  });
+  return true;
+}
 async function addSectionPractice(html){
   // Share the pupil exercises without changing the encrypted teacher material.
   try {
     var results = await Promise.all([
       fetch('g5.html', {cache: 'no-cache'}),
       open('t/g5-section-solutions.bin', 'g5-practice-14').then(function(data){ return new TextDecoder().decode(data); }).catch(function(){ return ''; }),
-      open('t/g5-homework-solutions.bin', 'g5-homework-1').then(function(data){ return new TextDecoder().decode(data); }).catch(function(){ return ''; })
+      open('t/g5-homework-solutions.bin', 'g5-homework-1').then(function(data){ return new TextDecoder().decode(data); }).catch(function(){ return ''; }),
+      open('t/g5-advanced-notes.bin', 'a0ea12f5c54c', 'g5_advanced_content_key')
+        .then(function(data){ return JSON.parse(new TextDecoder().decode(data)); })
+        .catch(function(){ delete keys.g5_advanced_content_key; return null; })
     ]);
     var res = results[0];
     if (!res.ok) return html;
@@ -310,7 +324,7 @@ async function addSectionPractice(html){
       if (pdf.section === 'homework') return;
       var block = source.getElementById(pdf.section);
       if (!block || body.querySelector('#' + pdf.section)) return;
-      addG5PdfButton(block,pdf);
+      if (pdf.section !== 'section-advanced' || !addG5AdvancedSolutions(block, results[3])) addG5PdfButton(block,pdf);
       if (pdf.section === 'section-pairs') section.before(block); else section.after(block);
     });
     var style = source.getElementById('section-practice-style');
