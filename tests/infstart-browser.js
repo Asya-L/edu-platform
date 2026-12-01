@@ -1,0 +1,107 @@
+const assert = require('node:assert/strict');
+const {randomBytes, createCipheriv} = require('node:crypto');
+const {chromium} = require('playwright');
+const SITE = process.env.SITE;
+const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-infstart' + (i + 1) + letter)).flat();
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const key = randomBytes(32);
+    function seal(notes) {
+      const iv = randomBytes(12);
+      const cipher = createCipheriv('aes-256-gcm', key, iv);
+      return Buffer.concat([iv, cipher.update(JSON.stringify(notes)), cipher.final(), cipher.getAuthTag()]);
+    }
+    const notesFixture = '<p>Закрытый тестовый разбор</p>';
+    const notes = Object.fromEntries(['plan', 'practice', 'test', 'homework'].map(field => [field, notesFixture]));
+    const bin = seal(notes);
+    const overview = seal({title:'Информатика', html:'<main class="wrap"><h1>Информатика</h1></main>'});
+    const quizFixtures = Object.fromEntries(quizIds.map(id => [id, ['1','2','3','4','5','6']]));
+    quizFixtures['quiz-infstart1b'] = ['код1','2','код11','4','5','6'];
+    const context = await browser.newContext({viewport:{width:1250,height:840}});
+    await context.route(/googleapis|gstatic/, route => route.abort());
+    await context.route(/\/t\/infstart[1-5]-notes\.bin\?/, route => route.fulfill({body:bin}));
+    await context.route('**/t/ege-inf.bin?*', route => route.fulfill({body:overview}));
+    await context.addInitScript(require('./mock.js')(key.toString('base64'), quizFixtures, {}));
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(SITE + 'help.html');
+    await page.evaluate(testKey => {
+      localStorage.setItem('mockSession', JSON.stringify({user:{id:'u1',email:'teacher@test.local'}}));
+      localStorage.setItem('mockContentKeys', JSON.stringify({informatics_content_key:testKey}));
+      localStorage.setItem('mockdb', JSON.stringify({
+        edu_profiles:[{user_id:'u1',role:'teacher'},{user_id:'u2',role:'student'}],
+        edu_students:[{id:'course-student',user_id:'u2',name:'Тестовый ученик'}],
+        edu_lessons:[],edu_progress:[],
+        edu_boards:[{id:'course-board',student_id:'course-student',title:'Доска к лекции',data:{els:[],bg:'grid'},revision:0}]
+      }));
+    }, key.toString('base64'));
+
+    await page.goto(SITE + 'ege-inf.html#informatics-start');
+    await page.waitForURL('**/t.html#ege-inf/informatics-start');
+    await page.waitForSelector('#informatics-start .card');
+    assert.equal(await page.locator('#informatics-start .card').count(), 5);
+    for (let i = 1; i <= 5; i++) {
+      const slug = 'infstart' + i;
+      await page.goto(SITE + slug + '.html');
+      await page.waitForURL('**/t.html#' + slug);
+      await page.waitForSelector('#teacher-practice summary');
+      assert.equal(await page.locator('details[id^="teacher-"]').count(), 4);
+      assert.match(await page.locator('#teacher-practice').textContent(), /Закрытый тестовый разбор/);
+      assert.equal(await page.locator('nav .on').textContent(), 'Информатика');
+    }
+
+    await page.goto(SITE + 'journal.html');
+    for (let i = 5; i >= 1; i--) {
+      const slug = 'infstart' + i;
+      await page.selectOption('#lTopic', slug);
+      assert.equal(await page.inputValue('#lQuiz'), 'quiz-' + slug + 'b');
+      assert.equal((await page.inputValue('#lHw')).match(/^Д[1-6]\./gm).length, 6);
+    }
+    await page.click('#lSend');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('mockdb')).edu_lessons.some(x => x.topic === 'infstart1' && x.hw_sent_at));
+    await page.goto(SITE + 'board.html?b=course-board');
+    await page.waitForFunction(() => window.__board?.board()?.id === 'course-board');
+    await page.locator('#bdSlBtn').click();
+    await page.locator('#bdSlG').selectOption({label:'Информатика'});
+    await page.locator('#bdSlD').selectOption('infstart5');
+    assert.equal(await page.locator('#bdSl [data-k]').count(), 10);
+    await page.locator('#bdSl [data-k="10"]').click();
+    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5/10'));
+
+    await page.evaluate(() => localStorage.setItem('mockSession', JSON.stringify({user:{id:'u2',email:'student@test.local'}})));
+    await page.goto(SITE + 't.html#infstart1');
+    await page.waitForURL('**/index.html');
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(SITE + 'ege-inf.html');
+    assert.equal(await page.locator('#informatics-start .card').count(), 5);
+    for (let i = 1; i <= 5; i++) {
+      const slug = 'infstart' + i;
+      await page.goto(SITE + slug + '.html');
+      assert.equal(await page.locator('#' + slug + '-examples .ex').count(), 3);
+      assert.equal(await page.locator('#' + slug + '-practice .task').count(), 6);
+      assert.equal(await page.locator('#' + slug + '-homework .task').count(), 6);
+      assert.equal(await page.locator('#teacher-practice').count(), 0);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+      await page.goto(SITE + 's' + slug + '.html');
+      assert.equal(await page.textContent('#cnt'), '1 / 10');
+      await page.keyboard.press('End');
+      assert.equal(await page.textContent('#cnt'), '10 / 10');
+      await page.goto(SITE + 'ws' + slug + '.html');
+      assert.equal(await page.locator('.sheet .lines').count(), 6);
+    }
+
+    await page.goto(SITE + 'homework.html');
+    await page.locator('a[href^="quiz-infstart1b.html?hw="]').click();
+    await page.waitForSelector('#fano-assigned:not([hidden])');
+    for (const [i, value] of ['1','2','11','4','5','6'].entries()) {
+      await page.locator('[data-q="' + (i + 1) + '"] input').fill(value);
+    }
+    await page.click('#qzGo');
+    await page.waitForFunction(() => /6 из 6.*первая попытка засчитана/.test(document.getElementById('fano-score').textContent));
+    assert.deepEqual(errors, []);
+    console.log('PASS five informatics lectures, teacher-only notes, practice and slides, journal assignment and first quiz attempt');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лекция 5 · Python для проверки решений</title>
+<script>document.documentElement.dataset.page="infstart5";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=609c173e417d"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=cde2999d">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">∑</span>Кабинет <span class="sub">математики</span></a>
+  <nav class="nav"><a href="index.html" class="">Главная</a><a href="homework.html" class="">Домашка</a><a href="board.html" class="">Доска</a><a href="geometry.html" class="">Геометрия</a><a href="algebra.html" class="">Алгебра</a><a href="ege-math.html" class="">ЕГЭ</a><a href="ege-inf.html" class="on">Информатика</a><a href="reference.html" class="">Справочник</a><a href="library.html" class="">Материалы</a><a href="help.html" class="">Помощь</a></nav>
+</div></header>
+<div class="wrap"><div class="crumbs"><a href="index.html">Главная</a> · <a href="ege-inf.html">Информатика</a> · Python для проверки решений</div></div>
+
+<section class="hero" style="padding-bottom:20px"><div class="wrap narrow">
+<div class="kicker">Лекция 5 из 5 · Задания №5 и №14 · 90 минут</div><h1>Python для проверки решений</h1>
+<p class="lede">Начнём с коротких команд Python. Затем напишем перебор и сравним его вывод с ручным решением знакомой задачи.</p><div class="btns"><a class="btn" href="sinfstart5.html">▶ Презентация</a><a class="btn lime" href="wsinfstart5.html">Рабочий лист</a><a class="btn ghost" href="#infstart5-homework">Домашнее задание</a></div>
+</div></section>
+<main class="wrap narrow" id="infstart5">
+<div class="def"><span class="lbl">К концу занятия</span><p>Читать выражения с % и //, прослеживать if и for, проверять ответ простым перебором.</p></div>
+
+<section id="infstart5-theory"><h2>Теория</h2>
+<h3>1. Частное и остаток</h3><p>Для неотрицательного n и положительного b команда n // b даёт целую часть частного. Команда n % b даёт остаток. Из 17 = 5 · 3 + 2 следуют 17 // 5 = 3 и 17 % 5 = 2. Если остаток равен нулю, число делится на b.</p>
+<h3>2. Условие и отступ</h3><p>В if пишем проверку. Сравнение на равенство записываем ==. После двоеточия команда с отступом относится к этой ветке. Если проверка ложна, выполняется ветка else, когда она есть. Сначала предскажи вывод для одной чётной и одной нечётной строки.</p>
+<h3>3. Перебор и диапазон</h3><p>В for n in range(1, 8) переменная n принимает значения от 1 до 7. Граница 8 исключена. Печатай промежуточные пары n, r и сверяй границы с ручным решением. Это помогает заметить ошибки в условии, формуле и диапазоне.</p>
+<div class="warn"><span class="lbl">Частая ошибка</span><p>Число, стоящее справа в range, исключается. Перед запуском назови последнее проверяемое N и сравни знак в if с условием задачи.</p></div>
+</section>
+<section id="infstart5-examples"><h2>Разбор примеров</h2>
+<div class="ex"><span class="lbl">Пример 1 · Два оператора</span><p>Что напечатает Python при print(17 // 5, 17 % 5)?</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Пять помещается в 17 три раза, после этого остаётся 2. Вывод <code>3 2</code>. Восстанавливаем исходное число по формуле 5 · 3 + 2 = 17.</p></div></div>
+<div class="ex"><span class="lbl">Пример 2 · Только чётные</span><p>Проследи цикл для n из range(1, 8), который печатает n, когда n % 2 == 0.</p><div class="ex-sol"><span class="ex-h">Решение</span><pre><code>for n in range(1, 8):
+    if n % 2 == 0:
+        print(n)</code></pre><p>Проверяются 1, 2, 3, 4, 5, 6, 7. Вывод по строкам <code>2</code>, <code>4</code>, <code>6</code>. Число 8 даже не проверяется.</p></div></div>
+<div class="ex"><span class="lbl">Пример 3 · Проверяем задачу №5</span><p>Чётным N дописываем справа 01, нечётным 10. Найди первое N с R &gt; 30 и сверь ответ с прошлой лекцией.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Два новых места дают 4 · N. В чётной ветке добавим 1, в нечётной — 2. Для проверки прошлого ответа достаточно перебрать числа от 1 до 8.</p><pre><code>for n in range(1, 9):
+    if n % 2 == 0:
+        r = 4 * n + 1
+    else:
+        r = 4 * n + 2
+    if r &gt; 30:
+        print(n, r)</code></pre><p>Программа выводит <code>8 33</code>. Для контрольных n = 6, 7, 8 результаты 25, 30, 33. Для задач №14 тот же приём с % и // позволяет последовательно получать остатки при переводе.</p></div></div>
+</section>
+<section id="infstart5-practice"><h2>Практика</h2><p>Для П6 запиши код и пару (N, R), выбранную программой.</p>
+<div class="task"><p><b>П1.</b> Какое значение напечатает Python при выполнении print(29 % 4)?</p></div>
+<div class="task"><p><b>П2.</b> Какое значение напечатает Python при выполнении print(29 // 4)?</p></div>
+<div class="task"><p><b>П3.</b> Python получает n = 12. Если n % 3 == 0, программа печатает n + 7; иначе печатает n * 2. Какое число она напечатает?</p></div>
+<div class="task"><p><b>П4.</b> Цикл Python перебирает значения n из range(1, 13) и печатает n, когда n % 3 == 0. Сколько чисел напечатает программа?</p></div>
+<div class="task"><p><b>П5.</b> Цикл Python перебирает значения n из range(4, 18) и печатает n, когда n % 4 == 2. Какое последнее число напечатает программа?</p></div>
+<div class="task"><p><b>П6.</b> N — целое число от 1 до 22. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее значение R, строго большее 48.</p></div>
+</section>
+<section id="test"><h2>Самопроверка</h2><p>После отправки увидишь результат и правильные ответы. Для зачёта домашней попытки открой тест из назначенного задания.</p>
+<div class="btns"><a class="btn" href="quiz-infstart5a.html">Самопроверка на занятии</a><a class="btn ghost" href="quiz-infstart5b.html">Домашняя самопроверка</a></div></section>
+<section id="infstart5-homework"><h2>Домашнее задание</h2><p>В Д6 сохрани код и подходящую пару (N, R).</p>
+<div class="task"><p><b>Д1.</b> Какое значение напечатает Python при выполнении print(38 % 5)?</p></div>
+<div class="task"><p><b>Д2.</b> Какое значение напечатает Python при выполнении print(38 // 5)?</p></div>
+<div class="task"><p><b>Д3.</b> Python получает n = 11. Если n % 4 == 0, программа печатает n + 8; иначе печатает n * 3. Какое число она напечатает?</p></div>
+<div class="task"><p><b>Д4.</b> Цикл Python перебирает значения n из range(2, 17) и печатает n, когда n % 4 == 1. Сколько чисел напечатает программа?</p></div>
+<div class="task"><p><b>Д5.</b> Цикл Python перебирает значения n из range(2, 21) и печатает n, когда n % 3 == 1. Какое последнее число напечатает программа?</p></div>
+<div class="task"><p><b>Д6.</b> N — целое число от 1 до 22. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее значение R, строго большее 63.</p></div>
+</section>
+<section><h2>Вопрос на выход</h2><p>Какие числа напечатает цикл range(2, 10), если оставить только те, у которых n % 3 == 1?</p></section>
+<div class="btns"><a class="btn ghost" href="infstart4.html">← Предыдущая лекция</a><a class="btn ghost" href="ege-inf.html#informatics-start">К списку лекций</a></div>
+</main>
+<footer><div class="wrap"><span>Кабинет математики · подготовка к ЕГЭ</span></div></footer></body></html>

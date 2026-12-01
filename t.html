@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Кабинет учителя</title>
-<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=6fce240ff4ea"></script>
+<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=609c173e417d"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -221,7 +221,12 @@ var g5Pdfs = [
 ];
 var infLessons = {
   inf4:{title:'Условие Фано',number:4},
-  inf5:{title:'Двоичные алгоритмы',number:5}
+  inf5:{title:'Двоичные алгоритмы',number:5},
+  infstart1:{title:"Двоичная запись и первый алгоритм",lecture:1,topic:"Задание №5",edition:"00350dcdbe49"},
+  infstart2:{title:"Системы счисления",lecture:2,topic:"Задание №14",edition:"bc78c8044ece"},
+  infstart3:{title:"Двоичные алгоритмы с условиями",lecture:3,topic:"Задание №5",edition:"7306219951c9"},
+  infstart4:{title:"Степени и цифры в записи числа",lecture:4,topic:"Задание №14",edition:"0ffb4735d0a2"},
+  infstart5:{title:"Python для проверки решений",lecture:5,topic:"Задания №5 и №14",edition:"47940a318569"}
 };
 function teacherNote(id, label, html){
   var block = document.createElement('details');
@@ -234,7 +239,7 @@ function teacherNote(id, label, html){
   return block;
 }
 async function loadInformatics(name){
-  var notes = open('t/' + name + '-notes.bin', 'b48a552da8f0', 'informatics_content_key')
+  var notes = open('t/' + name + '-notes.bin', infLessons[name].edition || 'b48a552da8f0', 'informatics_content_key')
     .then(function(data){ return JSON.parse(new TextDecoder().decode(data)); })
     .catch(function(){ delete keys.informatics_content_key; return null; });
   var response = await fetch(name + '.html', {cache:'no-cache'});
@@ -381,11 +386,19 @@ async function route(){
     if (name === 'g5') addG5TestLinks();
     if (name === 'ege-inf') {
       var content = view.querySelector('main') || view;
-      content.insertAdjacentHTML('afterbegin', '<div class="cards">' + Object.keys(infLessons).map(function(id){
-        var item = infLessons[id];
-        return '<a class="card lime" href="' + id + '.html"><div class="tag">Задание №' + item.number + '</div><h3>' +
-          item.title + '</h3><p>Конспект, план занятия и решения</p><div class="meta">Открыть урок →</div></a>';
-      }).join('') + '</div>');
+      function infCards(isLecture){
+        return Object.keys(infLessons).filter(function(id){
+          return Boolean(infLessons[id].lecture) === isLecture;
+        }).map(function(id){
+          var item = infLessons[id];
+          var tag = isLecture ? 'Лекция ' + item.lecture + ' · ' + item.topic : 'Задание №' + item.number;
+          return '<a class="card lime" href="' + id + '.html"><div class="tag">' + tag + '</div><h3>' +
+            item.title + '</h3><p>Конспект, план занятия и решения</p><div class="meta">Открыть →</div></a>';
+        }).join('');
+      }
+      content.insertAdjacentHTML('afterbegin', '<section id="informatics-start"><h2>Первые пять лекций</h2><div class="cards three">' +
+        infCards(true) + '</div></section><section><h2>Разборы отдельных заданий</h2><div class="cards">' +
+        infCards(false) + '</div></section>');
     }
     wire(name);
     K.renderNav(window.__kstate, name); window.scrollTo(0, 0);

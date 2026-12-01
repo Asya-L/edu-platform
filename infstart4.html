@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лекция 4 · Степени и цифры в записи числа</title>
+<script>document.documentElement.dataset.page="infstart4";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=609c173e417d"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=cde2999d">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">∑</span>Кабинет <span class="sub">математики</span></a>
+  <nav class="nav"><a href="index.html" class="">Главная</a><a href="homework.html" class="">Домашка</a><a href="board.html" class="">Доска</a><a href="geometry.html" class="">Геометрия</a><a href="algebra.html" class="">Алгебра</a><a href="ege-math.html" class="">ЕГЭ</a><a href="ege-inf.html" class="on">Информатика</a><a href="reference.html" class="">Справочник</a><a href="library.html" class="">Материалы</a><a href="help.html" class="">Помощь</a></nav>
+</div></header>
+<div class="wrap"><div class="crumbs"><a href="index.html">Главная</a> · <a href="ege-inf.html">Информатика</a> · Степени и цифры в записи числа</div></div>
+
+<section class="hero" style="padding-bottom:20px"><div class="wrap narrow">
+<div class="kicker">Лекция 4 из 5 · Задание №14 · 90 минут</div><h1>Степени и цифры в записи числа</h1>
+<p class="lede">Будем сразу видеть нужные разряды в выражении со степенями. Потренируем перенос, заём и подсчёт цифр.</p><div class="btns"><a class="btn" href="sinfstart4.html">▶ Презентация</a><a class="btn lime" href="wsinfstart4.html">Рабочий лист</a><a class="btn ghost" href="#infstart4-homework">Домашнее задание</a></div>
+</div></section>
+<main class="wrap narrow" id="infstart4">
+<div class="def"><span class="lbl">К концу занятия</span><p>Читать запись по степеням основания, считать цифры после переноса и займа, проверять неизвестную цифру.</p></div>
+
+<section id="infstart4-theory"><h2>Теория</h2>
+<h3>1. Степени сразу показывают места</h3><p>В записи 1 с k нулями значение равно bᵏ. При сложении разных степеней перенеси коэффициенты на соответствующие места. Разряд b⁰ — правый, он всегда имеет вес 1. Пустые места до правого края заполняем нулями.</p>
+<h3>2. Что делать, когда цифра слишком большая</h3><p>Если в разряде собралось b единиц, они переходят как одна единица в соседний старший разряд. Например, 3 · 3² = 3³. Если нужно отнять 1 от 1000₃, заём проходит через все нули. Три последних места становятся двойками.</p>
+<h3>3. Неизвестная цифра</h3><p>Если в записи есть x, сначала выпиши допустимые значения от 0 до b − 1. Для старшей цифры многозначного числа начинай с 1. Разложи запись по степеням и проверь делимость подстановкой цифр. Можно считать только остатки, если так короче.</p>
+<div class="warn"><span class="lbl">Частая ошибка</span><p>Между разрядами 8 и 0 девять мест. Считаем нули внутри готовой записи, а воображаемые нули перед первой ненулевой цифрой пропускаем.</p></div>
+</section>
+<section id="infstart4-examples"><h2>Разбор примеров</h2>
+<div class="ex"><span class="lbl">Пример 1 · Считаем нули по весам</span><p>Сколько нулей в двоичной записи 2⁸ + 2⁵ + 4?</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Число 4 — это 2². Ставим единицы в разрядах 8, 5 и 2. Всего от разряда 8 до 0 включительно девять мест. Запись <code>100100100</code>. Три единицы занимают три места, остаётся <b>6 нулей</b>.</p></div></div>
+<div class="ex"><span class="lbl">Пример 2 · Перенос и заём</span><p>Запиши в троичной системе 3⁵ + 3 · 3² + 2 и 3⁴ − 1.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>В первом числе три единицы разряда 3² образуют одну единицу разряда 3³. Получаем <b>101002₃</b>.</p><p>Во втором случае 3⁴ = 10000₃. После вычитания 1 получаем <b>2222₃</b>. Можно проверить: 2 · 27 + 2 · 9 + 2 · 3 + 2 = 80 = 81 − 1.</p></div></div>
+<div class="ex"><span class="lbl">Пример 3 · Цифра и делимость</span><p>При каком x число 3x2₅ делится на 4?</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Разложение 3 · 25 + 5x + 2 = 77 + 5x. При x = 0, 1, 2, 3, 4 получаем 77, 82, 87, 92, 97. Только 92 делится на 4: это 4 · 23. Поэтому <b>x = 3</b>.</p></div></div>
+</section>
+<section id="infstart4-practice"><h2>Практика</h2><p>Записывай промежуточные шаги и итоговый ответ.</p>
+<div class="task"><p><b>П1.</b> Сколько цифр 0 в записи числа 2⁹ + 2⁴ + 1 в системе с основанием 2? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>П2.</b> Сколько цифр 0 в записи числа 3⁷ + 2·3² + 1 в системе с основанием 3? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>П3.</b> Сколько цифр 1 в записи числа 2⁹ − 1 в системе с основанием 2? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>П4.</b> Сколько цифр 0 в записи числа 2⁶ + 2·2² + 1 в системе с основанием 2? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>П5.</b> В записи 1x2₅ символ x обозначает одну цифру. При каком x значение числа делится на 4?</p></div>
+<div class="task"><p><b>П6.</b> Сколько цифр 0 в записи числа 2⁷ − 3 в системе с основанием 2? Начальные нули не учитывай.</p></div>
+</section>
+<section id="test"><h2>Самопроверка</h2><p>После отправки увидишь результат и правильные ответы. Для зачёта домашней попытки открой тест из назначенного задания.</p>
+<div class="btns"><a class="btn" href="quiz-infstart4a.html">Самопроверка на занятии</a><a class="btn ghost" href="quiz-infstart4b.html">Домашняя самопроверка</a></div></section>
+<section id="infstart4-homework"><h2>Домашнее задание</h2><p>Оставь промежуточные шаги, чтобы можно было проверить ход решения.</p>
+<div class="task"><p><b>Д1.</b> Сколько цифр 0 в записи числа 2⁸ + 2³ + 1 в системе с основанием 2? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>Д2.</b> Сколько цифр 0 в записи числа 4⁶ + 2·4³ + 1 в системе с основанием 4? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>Д3.</b> Сколько цифр 2 в записи числа 3⁵ − 1 в системе с основанием 3? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>Д4.</b> Сколько цифр 0 в записи числа 3⁷ + 3·3³ + 1 в системе с основанием 3? Начальные нули не учитывай.</p></div>
+<div class="task"><p><b>Д5.</b> В записи 2x1₇ символ x обозначает одну цифру. При каком x значение числа делится на 5?</p></div>
+<div class="task"><p><b>Д6.</b> Сколько цифр 0 в записи числа 3⁵ − 4 в системе с основанием 3? Начальные нули не учитывай.</p></div>
+</section>
+<section><h2>Вопрос на выход</h2><p>Как выглядят числа 5³ и 5³ − 1 в пятеричной системе? Проверь второе число по весам.</p></section>
+<div class="btns"><a class="btn ghost" href="infstart3.html">← Предыдущая лекция</a><a class="btn ghost" href="infstart5.html">Следующая лекция →</a></div>
+</main>
+<footer><div class="wrap"><span>Кабинет математики · подготовка к ЕГЭ</span></div></footer></body></html>

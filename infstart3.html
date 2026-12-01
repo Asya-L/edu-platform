@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лекция 3 · Двоичные алгоритмы с условиями</title>
+<script>document.documentElement.dataset.page="infstart3";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=609c173e417d"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=cde2999d">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">∑</span>Кабинет <span class="sub">математики</span></a>
+  <nav class="nav"><a href="index.html" class="">Главная</a><a href="homework.html" class="">Домашка</a><a href="board.html" class="">Доска</a><a href="geometry.html" class="">Геометрия</a><a href="algebra.html" class="">Алгебра</a><a href="ege-math.html" class="">ЕГЭ</a><a href="ege-inf.html" class="on">Информатика</a><a href="reference.html" class="">Справочник</a><a href="library.html" class="">Материалы</a><a href="help.html" class="">Помощь</a></nav>
+</div></header>
+<div class="wrap"><div class="crumbs"><a href="index.html">Главная</a> · <a href="ege-inf.html">Информатика</a> · Двоичные алгоритмы с условиями</div></div>
+
+<section class="hero" style="padding-bottom:20px"><div class="wrap narrow">
+<div class="kicker">Лекция 3 из 5 · Задание №5 · 90 минут</div><h1>Двоичные алгоритмы с условиями</h1>
+<p class="lede">Потренируемся менять двоичную запись по условию, составлять таблицу результатов и выбирать ответ из нужного столбца.</p><div class="btns"><a class="btn" href="sinfstart3.html">▶ Презентация</a><a class="btn lime" href="wsinfstart3.html">Рабочий лист</a><a class="btn ghost" href="#infstart3-homework">Домашнее задание</a></div>
+</div></section>
+<main class="wrap narrow" id="infstart3">
+<div class="def"><span class="lbl">К концу занятия</span><p>Прослеживать ветки алгоритма и отличать наименьшее исходное N от наименьшего результата R.</p></div>
+
+<section id="infstart3-theory"><h2>Теория</h2>
+<h3>1. Пишем в таблицу все промежуточные шаги</h3><p>Столбцы: N, исходная запись, признак для выбора ветки, новая запись, R. Когда нужно удалить цифры, зачеркни их и оставь остальные на местах. Для замены сначала удали нужные цифры, затем допиши новые. Проверь, берётся признак до изменения записи или после.</p>
+<h3>2. Чётность числа и чётность количества единиц</h3><p>Чётность двоичного числа определяется последним битом: все остальные места имеют чётный вес. Для чётности количества единиц считаем все единицы. В 11100 их три, хотя само число чётное. Если условие требует пересчитать единицы после изменения, делаем это по новой записи.</p>
+<h3>3. Как выбирать минимум</h3><p>Сначала проверяем условие на R. Если спрашивают наименьшее N, смотрим в столбец N. Если спрашивают наименьшее R, сравниваем прошедшие значения столбца R. В задаче с данным диапазоном перебирай его целиком. В задаче без диапазона для завершения перебора нужна оценка.</p>
+<div class="warn"><span class="lbl">Частая ошибка</span><p>Строгое R &gt; 50 исключает R = 50. Когда ветки дописывают разное количество битов, значения R могут идти вразнобой.</p></div>
+</section>
+<section id="infstart3-examples"><h2>Разбор примеров</h2>
+<div class="ex"><span class="lbl">Пример 1 · Удаление и замена</span><p>У числа 13 независимо выполни две команды: удали два последних бита и замени два последних бита на 10.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Исходная запись <code>1101</code>. После удаления <code>01</code> остаётся <code>11</code>, или <b>3</b>. Для второй команды снова начинаем с <code>1101</code>, убираем <code>01</code> и дописываем <code>10</code>. Получаем <code>1110</code>, или 8 + 4 + 2 = <b>14</b>.</p></div></div>
+<div class="ex"><span class="lbl">Пример 2 · Граница и выбор ветки</span><p>Чётным N дописываем 01, нечётным 10. Каково первое N, дающее R строго больше 30?</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Для N ≤ 7 ни один результат не больше 4 · 7 + 2 = 30. Это следует из сдвига на два места и того, что <code>10</code> даёт 2. При N = 7 получается ровно 30. При N = 8 пишем <code>1000 → 100001</code>, то есть R = 33. Поэтому <b>N = 8</b>.</p></div></div>
+<div class="ex"><span class="lbl">Пример 3 · Один алгоритм и два ответа</span><p>При остатках 0, 1, 2 от деления N на 3 дописываем 00, 10, 100 соответственно. Найди наименьшее N с R &gt; 50 и наименьшее R &gt; 50 для положительных N.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>При дописывании 00, 10, 100 формулы для R равны 4N, 4N + 2, 8N + 4. Для N от 1 до 7 результаты по порядку 6, 20, 12, 18, 44, 24, 30. Все не больше 50.</p><div class="tablewrap"><table><thead><tr><th>N</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th></tr></thead><tbody><tr><th>R</th><td>68</td><td>36</td><td>42</td><td>92</td><td>48</td><td>54</td></tr></tbody></table></div><p>Первое подходящее N — <b>8</b>, наименьшее из подходящих R — <b>54</b> при N = 13. Для N ≥ 14 дописывается минимум два бита, поэтому R ≥ 4N ≥ 56. Меньшее подходящее R дальше появиться уже не может.</p></div></div>
+</section>
+<section id="infstart3-practice"><h2>Практика</h2><p>Для П4–П6 запиши таблицу проверенных N и R.</p>
+<div class="task"><p><b>П1.</b> Для N = 29 удали последние 2 цифры в двоичной записи. Переведи результат R в десятичную систему.</p></div>
+<div class="task"><p><b>П2.</b> К двоичной записи N дописывают справа 11, если N чётное, и 0, если нечётное. Чему равно десятичное R при N = 9?</p></div>
+<div class="task"><p><b>П3.</b> N — целое число от 1 до 24. Если N чётное, справа дописывают 01, иначе дописывают 10. После перевода новой записи получаем R. Найди наименьшее N, при котором R &gt; 39.</p></div>
+<div class="task"><p><b>П4.</b> N — целое число от 1 до 30. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее N, при котором R &gt; 52.</p></div>
+<div class="task"><p><b>П5.</b> N — целое число от 1 до 30. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее значение R, строго большее 52.</p></div>
+<div class="task"><p><b>П6.</b> N — целое число от 1 до 24. Если N чётное, справа дописывают 01, иначе дописывают 10. После перевода новой записи получаем R. Найди наибольшее N, при котором R &lt; 51.</p></div>
+</section>
+<section id="test"><h2>Самопроверка</h2><p>После отправки увидишь результат и правильные ответы. Для зачёта домашней попытки открой тест из назначенного задания.</p>
+<div class="btns"><a class="btn" href="quiz-infstart3a.html">Самопроверка на занятии</a><a class="btn ghost" href="quiz-infstart3b.html">Домашняя самопроверка</a></div></section>
+<section id="infstart3-homework"><h2>Домашнее задание</h2><p>Для Д4–Д6 запиши, какие пары (N, R) оказались подходящими.</p>
+<div class="task"><p><b>Д1.</b> Для N = 22 замени последние 2 цифры на 01 в двоичной записи. Переведи результат R в десятичную систему.</p></div>
+<div class="task"><p><b>Д2.</b> К двоичной записи N дописывают справа 11, если N чётное, и 0, если нечётное. Чему равно десятичное R при N = 10?</p></div>
+<div class="task"><p><b>Д3.</b> N — целое число от 1 до 24. Если N чётное, справа дописывают 01, иначе дописывают 10. После перевода новой записи получаем R. Найди наименьшее N, при котором R &gt; 52.</p></div>
+<div class="task"><p><b>Д4.</b> N — целое число от 1 до 30. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее N, при котором R &gt; 61.</p></div>
+<div class="task"><p><b>Д5.</b> N — целое число от 1 до 30. При остатке 0 от деления N на 3 справа дописывают 00, при остатке 1 — 10, при остатке 2 — 100. После перевода новой записи получаем R. Найди наименьшее значение R, строго большее 61.</p></div>
+<div class="task"><p><b>Д6.</b> N — целое число от 1 до 24. Если N чётное, справа дописывают 01, иначе дописывают 10. После перевода новой записи получаем R. Найди наибольшее N, при котором R &lt; 63.</p></div>
+</section>
+<section><h2>Вопрос на выход</h2><p>В последнем примере N выросло с 8 до 9, а R уменьшилось. Объясни это, назвав количество добавленных мест для обоих N.</p></section>
+<div class="btns"><a class="btn ghost" href="infstart2.html">← Предыдущая лекция</a><a class="btn ghost" href="infstart4.html">Следующая лекция →</a></div>
+</main>
+<footer><div class="wrap"><span>Кабинет математики · подготовка к ЕГЭ</span></div></footer></body></html>
