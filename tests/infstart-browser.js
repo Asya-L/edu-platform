@@ -66,10 +66,10 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     await page.waitForFunction(() => window.__board?.board()?.id === 'course-board');
     await page.locator('#bdSlBtn').click();
     await page.locator('#bdSlG').selectOption({label:'Информатика'});
-    await page.locator('#bdSlD').selectOption('infstart5-exam');
+    await page.locator('#bdSlD').selectOption('infstart5-steps');
     assert.equal(await page.locator('#bdSl [data-k]').count(), 13);
     await page.locator('#bdSl [data-k="12"]').click();
-    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-exam/12'));
+    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-steps/12'));
 
     await page.evaluate(() => localStorage.setItem('mockSession', JSON.stringify({user:{id:'u2',email:'student@test.local'}})));
     await page.goto(SITE + 't.html#infstart1');
