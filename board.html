@@ -1669,11 +1669,11 @@ TBCAT.push(["quiz-infstart1a", "Лекция 1 · Двоичная запись 
   ["quiz-infstart4b", "Лекция 4 · Степени и цифры в записи числа · домашняя самопроверка", "Информатика"],
   ["quiz-infstart5a", "Лекция 5 · Python для проверки решений · самопроверка на занятии", "Информатика"],
   ["quiz-infstart5b", "Лекция 5 · Python для проверки решений · домашняя самопроверка", "Информатика"]);
-SLIDES.push({id:"infstart1-guided",g:"Информатика",t:"Лекция 1 · Двоичная запись и первый алгоритм",n:10});
-SLIDES.push({id:"infstart2-guided",g:"Информатика",t:"Лекция 2 · Системы счисления",n:10});
-SLIDES.push({id:"infstart3-guided",g:"Информатика",t:"Лекция 3 · Двоичные алгоритмы с условиями",n:10});
-SLIDES.push({id:"infstart4-guided",g:"Информатика",t:"Лекция 4 · Степени и цифры в записи числа",n:10});
-SLIDES.push({id:"infstart5-guided",g:"Информатика",t:"Лекция 5 · Python для проверки решений",n:10});
+SLIDES.push({id:"infstart1-exam",g:"Информатика",t:"Лекция 1 · Двоичная запись и первый алгоритм",n:13});
+SLIDES.push({id:"infstart2-exam",g:"Информатика",t:"Лекция 2 · Системы счисления",n:13});
+SLIDES.push({id:"infstart3-exam",g:"Информатика",t:"Лекция 3 · Двоичные алгоритмы с условиями",n:13});
+SLIDES.push({id:"infstart4-exam",g:"Информатика",t:"Лекция 4 · Степени и цифры в записи числа",n:13});
+SLIDES.push({id:"infstart5-exam",g:"Информатика",t:"Лекция 5 · Python для проверки решений",n:13});
 var tk = {sel: '', res: [], wsRes: [], showSt: true, showKey: false, cache: {}, cur: null}, tbKeyP = null;
 function b64u(x){ var b = atob(x), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function tbKey(){
@@ -1992,7 +1992,7 @@ function renderSlides(){
   var f = $('bdSl'); if (!slDeck) slDeck = (lastSlide && lastSlide.d) || slLast._ || SLIDES[0].id;
   if (slDeck === 'inf4' || slDeck === 'inf4-lesson') slDeck = 'inf4-basics';
   if (slDeck === 'inf5' || slDeck === 'inf5-90' || slDeck === 'inf5-lesson') slDeck = 'inf5-basics';
-  if (/^infstart[1-5]$/.test(slDeck)) slDeck += '-guided';
+  if (/^infstart[1-5](?:-guided)?$/.test(slDeck)) slDeck = slDeck.split('-')[0] + '-exam';
   var d = SLIDES.find(function(x){ return x.id === slDeck; }) || SLIDES[0]; slDeck = d.id;
   slLast[d.g] = d.id; slLast._ = d.id; try { localStorage.setItem('bdSlLast', JSON.stringify(slLast)); } catch (e) {}
   var thumbs = ''; for (var k = 1; k <= d.n; k++) thumbs += '<button type="button" data-k="' + k + '"><img loading="lazy" src="assets/slides/' + d.id + '/' + pad2(k) + '.jpg" alt="">Слайд ' + k + '</button>';

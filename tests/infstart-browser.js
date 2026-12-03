@@ -58,7 +58,7 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
       const slug = 'infstart' + i;
       await page.selectOption('#lTopic', slug);
       assert.equal(await page.inputValue('#lQuiz'), 'quiz-' + slug + 'b');
-      assert.equal((await page.inputValue('#lHw')).match(/^Д[1-6]\./gm).length, 6);
+      assert.equal((await page.inputValue('#lHw')).match(/^Д[1-7]\./gm).length, 7);
     }
     await page.click('#lSend');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mockdb')).edu_lessons.some(x => x.topic === 'infstart1' && x.hw_sent_at));
@@ -66,10 +66,10 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     await page.waitForFunction(() => window.__board?.board()?.id === 'course-board');
     await page.locator('#bdSlBtn').click();
     await page.locator('#bdSlG').selectOption({label:'Информатика'});
-    await page.locator('#bdSlD').selectOption('infstart5-guided');
-    assert.equal(await page.locator('#bdSl [data-k]').count(), 10);
-    await page.locator('#bdSl [data-k="10"]').click();
-    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-guided/10'));
+    await page.locator('#bdSlD').selectOption('infstart5-exam');
+    assert.equal(await page.locator('#bdSl [data-k]').count(), 13);
+    await page.locator('#bdSl [data-k="12"]').click();
+    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-exam/12'));
 
     await page.evaluate(() => localStorage.setItem('mockSession', JSON.stringify({user:{id:'u2',email:'student@test.local'}})));
     await page.goto(SITE + 't.html#infstart1');
@@ -80,18 +80,19 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     for (let i = 1; i <= 5; i++) {
       const slug = 'infstart' + i;
       await page.goto(SITE + slug + '.html');
+      assert.equal(await page.locator('#' + slug + '-exam a[href^="https://inf-ege.sdamgia.ru/problem?id="]').count(), 1);
       assert.equal(await page.locator('#' + slug + '-examples .ex').count(), 5);
       assert.equal(await page.locator('#' + slug + '-examples .try-it').count(), 5);
-      assert.equal(await page.locator('#' + slug + '-practice .task').count(), 6);
-      assert.equal(await page.locator('#' + slug + '-homework .task').count(), 6);
+      assert.equal(await page.locator('#' + slug + '-practice .task').count(), 8);
+      assert.equal(await page.locator('#' + slug + '-homework .task').count(), 7);
       assert.equal(await page.locator('#teacher-practice').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
       await page.goto(SITE + 's' + slug + '.html');
-      assert.equal(await page.textContent('#cnt'), '1 / 10');
+      assert.equal(await page.textContent('#cnt'), '1 / 13');
       await page.keyboard.press('End');
-      assert.equal(await page.textContent('#cnt'), '10 / 10');
+      assert.equal(await page.textContent('#cnt'), '13 / 13');
       await page.goto(SITE + 'ws' + slug + '.html');
-      assert.equal(await page.locator('.sheet .lines').count(), 6);
+      assert.equal(await page.locator('.sheet .lines').count(), 8);
     }
 
     await page.goto(SITE + 'homework.html');
