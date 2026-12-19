@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Кабинет учителя</title>
-<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=609c173e417d"></script>
+<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=37ad79fc9958"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -173,8 +173,10 @@ var TP = K.teacherPages, TF = [
   "files/wsa18-teacher.pdf",
   "files/wsma26-teacher.pdf",
   "files/ws21-teacher.pdf",
-  "files/wsmg24-teacher.pdf"
-], VER = 'lp-98236f0250b3';
+  "files/wsmg24-teacher.pdf",
+  "files/wsa19-teacher.pdf",
+  "files/wsa20-teacher.pdf"
+], VER = 'lp-2860337b5316';
 var view = document.getElementById('tview');
 function b64(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function key(name){
@@ -184,6 +186,9 @@ function key(name){
   return keys[name];
 }
 async function open(path, version, secret){
+  if (/^t\/(?:files\/wsa(?:19|20)-teacher\.pdf|(?:ws)?a(?:19|20))\.bin$/.test(path)) {
+    secret = 'informatics_content_key';
+  }
   var k = await key(secret || 'content_key'); var res = await fetch(path + '?v=' + (version || VER)); if (!res.ok) throw new Error('nofile');
   var buf = new Uint8Array(await res.arrayBuffer());
   return crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, k, buf.slice(12));
@@ -383,6 +388,18 @@ async function route(){
     var html = name === 'g5' ? await addSectionPractice(p.html) : p.html;
     if (location.hash !== hash) return;
     document.title = p.title; view.innerHTML = html; cur = name;
+    if (name === 'algebra') {
+      var algebraIndex = view.querySelector('main') || view;
+      ['19', '20'].forEach(function(number) {
+        var title = number === '19' ? 'Логарифмические уравнения' : 'Логарифмические неравенства';
+        algebraIndex.insertAdjacentHTML('beforeend', '<div class="lesson-row"><div class="lesson-no">' + number +
+          '</div><h3><a href="a' + number + '.html">' + title + '</a></h3></div>');
+      });
+    }
+    if (name === 'a18') {
+      var pager = view.querySelector('.pager');
+      if (pager) pager.insertAdjacentHTML('beforeend', '<a href="a19.html">Логарифмические уравнения →</a>');
+    }
     if (name === 'g5') addG5TestLinks();
     if (name === 'ege-inf') {
       var content = view.querySelector('main') || view;

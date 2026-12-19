@@ -260,7 +260,11 @@ var TEACHER_PAGES = [
   "infstart2",
   "infstart3",
   "infstart4",
-  "infstart5"
+  "infstart5",
+  "a19",
+  "wsa19",
+  "a20",
+  "wsa20"
 ];
 var root = document.documentElement;
 var page = root.dataset.page || '';
