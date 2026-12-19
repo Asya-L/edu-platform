@@ -1669,11 +1669,11 @@ TBCAT.push(["quiz-infstart1a", "Лекция 1 · Двоичная запись 
   ["quiz-infstart4b", "Лекция 4 · Степени и цифры в записи числа · домашняя самопроверка", "Информатика"],
   ["quiz-infstart5a", "Лекция 5 · Python для проверки решений · самопроверка на занятии", "Информатика"],
   ["quiz-infstart5b", "Лекция 5 · Python для проверки решений · домашняя самопроверка", "Информатика"]);
-SLIDES.push({id:"infstart1-steps",g:"Информатика",t:"Лекция 1 · Двоичная запись и первый алгоритм",n:13});
-SLIDES.push({id:"infstart2-steps",g:"Информатика",t:"Лекция 2 · Системы счисления",n:13});
-SLIDES.push({id:"infstart3-steps",g:"Информатика",t:"Лекция 3 · Двоичные алгоритмы с условиями",n:13});
-SLIDES.push({id:"infstart4-steps",g:"Информатика",t:"Лекция 4 · Степени и цифры в записи числа",n:13});
-SLIDES.push({id:"infstart5-steps",g:"Информатика",t:"Лекция 5 · Python для проверки решений",n:13});
+SLIDES.push({id:"infstart1-lab",g:"Информатика",t:"Лекция 1 · Двоичная запись и первый алгоритм",n:13});
+SLIDES.push({id:"infstart2-lab",g:"Информатика",t:"Лекция 2 · Системы счисления",n:13});
+SLIDES.push({id:"infstart3-lab",g:"Информатика",t:"Лекция 3 · Двоичные алгоритмы с условиями",n:13});
+SLIDES.push({id:"infstart4-lab",g:"Информатика",t:"Лекция 4 · Степени и цифры в записи числа",n:13});
+SLIDES.push({id:"infstart5-lab",g:"Информатика",t:"Лекция 5 · Python для проверки решений",n:13});
 var tk = {sel: '', res: [], wsRes: [], showSt: true, showKey: false, cache: {}, cur: null}, tbKeyP = null;
 function b64u(x){ var b = atob(x), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function tbKey(){
@@ -1992,7 +1992,7 @@ function renderSlides(){
   var f = $('bdSl'); if (!slDeck) slDeck = (lastSlide && lastSlide.d) || slLast._ || SLIDES[0].id;
   if (slDeck === 'inf4' || slDeck === 'inf4-lesson') slDeck = 'inf4-basics';
   if (slDeck === 'inf5' || slDeck === 'inf5-90' || slDeck === 'inf5-lesson') slDeck = 'inf5-basics';
-  if (/^infstart[1-5](?:-guided|-exam)?$/.test(slDeck)) slDeck = slDeck.split('-')[0] + '-steps';
+  if (/^infstart[1-5](?:-guided|-exam|-steps)?$/.test(slDeck)) slDeck = slDeck.split('-')[0] + '-lab';
   var d = SLIDES.find(function(x){ return x.id === slDeck; }) || SLIDES[0]; slDeck = d.id;
   slLast[d.g] = d.id; slLast._ = d.id; try { localStorage.setItem('bdSlLast', JSON.stringify(slLast)); } catch (e) {}
   var thumbs = ''; for (var k = 1; k <= d.n; k++) thumbs += '<button type="button" data-k="' + k + '"><img loading="lazy" src="assets/slides/' + d.id + '/' + pad2(k) + '.jpg" alt="">Слайд ' + k + '</button>';
@@ -2001,6 +2001,7 @@ function renderSlides(){
     '<div class="bd-pick"><label>Учебник<select id="bdSlG">' + slGroups().map(function(g){ return '<option' + (g === d.g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
     '<label>Урок<select id="bdSlD">' + SLIDES.filter(function(x){ return x.g === d.g; }).map(function(x){ return '<option value="' + x.id + '"' + (x.id === d.id ? ' selected' : '') + '>' + esc(x.t) + '</option>'; }).join('') + '</select></label></div>' +
     '<p class="muted" style="margin:0 0 10px;font-size:13px">Нажмите на слайд — он встанет на доску, и по нему можно рисовать. Дальше — кнопка «Следующий слайд» на панели: ученику экран подстроится сам.</p>' +
+    (/^infstart[1-5]-lab$/.test(d.id) ? '<p style="margin:0 0 12px"><a class="bd-t ghost" target="_blank" rel="noopener" href="s' + d.id.split('-')[0] + '.html">Открыть презентацию с Python ↗</a></p>' : '') +
     '<div class="grid">' + thumbs + '</div>';
 }
 $('bdSl').addEventListener('change', function(ev){

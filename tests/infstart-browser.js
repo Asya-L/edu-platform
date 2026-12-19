@@ -51,6 +51,7 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
       assert.equal(await page.locator('details[id^="teacher-"]').count(), 4);
       assert.match(await page.locator('#teacher-practice').textContent(), /Закрытый тестовый разбор/);
       assert.equal(await page.locator('nav .on').textContent(), 'Информатика');
+      assert.equal(await page.locator('.py-demo a[href^="s'+slug+'.html#"]').count(), 6);
     }
 
     await page.goto(SITE + 'journal.html');
@@ -62,14 +63,20 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     }
     await page.click('#lSend');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mockdb')).edu_lessons.some(x => x.topic === 'infstart1' && x.hw_sent_at));
+    await page.evaluate(() => localStorage.setItem('bdSlLast',JSON.stringify({_: 'infstart1-steps'})));
     await page.goto(SITE + 'board.html?b=course-board');
     await page.waitForFunction(() => window.__board?.board()?.id === 'course-board');
     await page.locator('#bdSlBtn').click();
     await page.locator('#bdSlG').selectOption({label:'Информатика'});
-    await page.locator('#bdSlD').selectOption('infstart5-steps');
+    assert.equal(await page.inputValue('#bdSlD'), 'infstart1-lab');
+    await page.locator('#bdSlD').selectOption('infstart5-lab');
+    assert(await page.locator('#bdSl a[href="sinfstart5.html"]').isVisible());
     assert.equal(await page.locator('#bdSl [data-k]').count(), 13);
     await page.locator('#bdSl [data-k="12"]').click();
-    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-steps/12'));
+    await page.waitForFunction(() => window.__board.els().some(e => e.src === 'sl:infstart5-lab/12'));
+    for (const id of ['infstart5-lab','infstart5-steps']) {
+      assert((await page.request.get(SITE+'assets/slides/'+id+'/12.jpg')).ok());
+    }
 
     await page.evaluate(() => localStorage.setItem('mockSession', JSON.stringify({user:{id:'u2',email:'student@test.local'}})));
     await page.goto(SITE + 't.html#infstart1');
@@ -89,6 +96,35 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
       await page.goto(SITE + 's' + slug + '.html');
       assert.equal(await page.textContent('#cnt'), '1 / 13');
+      assert.equal(await page.locator('.slide.lab textarea').count(),8);
+      assert.equal(await page.locator('.practice .task').count(),8);
+      await page.click('#next');
+      const current = page.locator('.slide.on');
+      if(i===1){
+        await current.locator('[data-bit="2"]').click();
+        await current.locator('[data-bit="1"]').click();
+        assert.equal(await current.locator('textarea').inputValue(), 'print(bin(5))');
+        await current.locator('.run').click();
+        await current.locator('.run:enabled').waitFor();
+        assert.equal(await current.locator('output').textContent(),'0b101');
+        await current.locator('textarea').fill('print(2+2)');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Control+Enter');
+        await current.locator('.run:enabled').waitFor();
+        assert.equal(await page.textContent('#cnt'), '2 / 13');
+        assert.equal(await current.locator('output').textContent(),'4');
+        await current.locator('.restore').click();
+        assert.equal(await current.locator('textarea').inputValue(),'print(bin(5))');
+      }
+      await page.click('#cnt');
+      await page.locator('dialog > button').nth(8).click();
+      await current.locator('.run').click();
+      await current.locator('.run:enabled').waitFor();
+      assert.equal(await current.locator('output').textContent(),['33 135','6\n18','21 86',(4n**16n+2n**36n-16n).toString(2)+'\n29','6 469030538\nF 469034148'][i-1]);
+      await page.click('#next');
+      await current.locator('.scratch').click();
+      assert.equal(await current.locator('textarea').inputValue(),'');
+      await current.locator('.scratch').click();
       await page.keyboard.press('End');
       assert.equal(await page.textContent('#cnt'), '13 / 13');
       await page.goto(SITE + 'ws' + slug + '.html');
