@@ -69,6 +69,44 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     await page.locator('#bdSlBtn').click();
     await page.locator('#bdSlG').selectOption({label:'Информатика'});
     assert.equal(await page.inputValue('#bdSlD'), 'infstart1-lab');
+    const panel = page.locator('#bdPyPanel');
+    const code = panel.locator('textarea');
+    async function runPython(expected) {
+      await panel.locator('.run').click();
+      await panel.locator('.run:enabled').waitFor();
+      assert.equal(await panel.locator('output').textContent(),expected);
+    }
+    await page.locator('#bdSl [data-k="2"]').click();
+    await page.getByRole('button',{name:'Python · Урок 1 · Слайд 2'}).click();
+    assert.equal(await code.inputValue(),'print(bin(6))');
+    await runPython('0b110');
+    await code.fill('print(bin(5))');
+    await runPython('0b101');
+    assert.equal(await page.evaluate(()=>window.__board.els().length),1);
+    await page.click('#bdPyPost');
+    await page.waitForFunction(()=>window.__board.els().some(e=>e.py && e.result==='0b101'));
+    await page.click('#bdUndo');
+    assert.equal(await page.evaluate(()=>window.__board.els().length),1);
+    await page.click('#bdRedo');
+    await page.getByRole('button',{name:'Открыть код Python с доски'}).click();
+    assert.equal(await code.inputValue(),'print(bin(5))');
+    await code.fill('print(4+3)');
+    await runPython('7');
+    await page.click('#bdPyPost');
+    await page.waitForFunction(()=>window.__board.els().some(e=>e.py && e.result==='7'));
+    await page.click('#bdSlBtn');
+    await page.selectOption('#bdSlD','infstart2-lab');
+    await page.locator('#bdSl [data-k="5"]').click();
+    await page.getByRole('button',{name:'Python · Урок 2 · Слайд 5'}).click();
+    await runPython('1021');
+    await page.click('#bdPyNew');
+    await code.fill('for n in range(3):\n    print(n)');
+    await runPython('0\n1\n2');
+    await page.click('#bdPyClose');
+    await page.click('#bdPython');
+    assert.equal(await code.inputValue(),'for n in range(3):\n    print(n)');
+    await page.click('#bdPyClose');
+    await page.click('#bdSlBtn');
     await page.locator('#bdSlD').selectOption('infstart5-lab');
     assert(await page.locator('#bdSl a[href="sinfstart5.html"]').isVisible());
     assert.equal(await page.locator('#bdSl [data-k]').count(), 13);
@@ -94,10 +132,20 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
       assert.equal(await page.locator('#' + slug + '-homework .task').count(), 7);
       assert.equal(await page.locator('#teacher-practice').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
+      const theory = i <= 2 && await page.evaluate(() => ({
+        links:[...document.querySelectorAll('main a.kicker')].map(a=>a.getAttribute('href')),
+        titles:[...document.querySelectorAll('main a.kicker + h3')].map(h=>h.textContent),
+        code:[...document.querySelectorAll('main details pre code')].map(c=>c.textContent)
+      }));
       await page.goto(SITE + 's' + slug + '.html');
       assert.equal(await page.textContent('#cnt'), '1 / 13');
       assert.equal(await page.locator('.slide.lab textarea').count(),8);
       assert.equal(await page.locator('.practice .task').count(),8);
+      if (theory) {
+        assert.deepEqual(theory.links,Array.from({length:13},(_,j)=>'s'+slug+'.html#'+(j+1)));
+        assert.deepEqual(theory.titles,await page.locator('.slide:not(.exam) :is(h1,h2)').allTextContents());
+        assert.deepEqual(theory.code,await page.locator('.lab textarea').evaluateAll(nodes=>nodes.map(t=>t.value)));
+      }
       await page.click('#next');
       const current = page.locator('.slide.on');
       if(i===1){

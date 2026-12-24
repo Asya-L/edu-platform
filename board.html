@@ -96,6 +96,7 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 .bd-tpl .tf input[type=number]{width:64px;padding:5px 7px} .bd-tpl .tf input[type=checkbox]{width:auto} .bd-tpl .tf select{width:auto;flex:1} .bd-tpl .bd-t{margin-top:8px}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="assets/inf-lab/board.css">
 <div id="bd">
   <div class="bd-bar" id="bdBar" hidden>
     <div class="bd-grp"><a class="bd-home" href="index.html" title="На главную" aria-label="На главную">Σ</a><button type="button" class="bd-t" id="bdPick">Доски ▾</button><span class="bd-title" id="bdTitle"></span></div>
@@ -111,6 +112,7 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
       <button type="button" class="bd-b" id="bdUndo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3 9l4 4M3 9h9a4.5 4.5 0 010 9H9"/></svg></button>
       <button type="button" class="bd-b" id="bdRedo" title="Вернуть (Ctrl+Shift+Z)" aria-label="Вернуть"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l4 4-4 4M17 9H8a4.5 4.5 0 000 9h3"/></svg></button>
       <label class="bd-b" title="Вставить картинку или фото (можно Ctrl+V)" aria-label="Вставить картинку" style="cursor:pointer"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="M3.5 14.5l4-3.5 3 2.5 2.5-2 3.5 3"/></svg><input type="file" accept="image/*" id="bdFile" hidden></label>
+      <button type="button" class="bd-t" id="bdPython" title="Вставить и запустить код Python" aria-controls="bdPyPanel" aria-expanded="false">Python</button>
       <button type="button" class="bd-b" id="bdSlBtn" title="Слайды урока" aria-label="Слайды урока"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="10" rx="1.5"/><path d="M10 14v3M7 17h6M8.5 7.5l3 1.8-3 1.8z"/></svg></button>
       <button type="button" class="bd-b" id="bdSlNext" title="Следующий слайд" aria-label="Следующий слайд" hidden><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="10" height="8" rx="1.2"/><path d="M14 9h4m-2-2l2 2-2 2"/></svg></button>
       <button type="button" class="bd-b" id="bdFigBtn" title="Чертёж из урока" aria-label="Чертёж из урока"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l6 4v6l-6 4-6-4V7z M4 7l6 4 6-4M10 11v6"/></svg></button>
@@ -136,6 +138,7 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
     <canvas id="bdCanvas"></canvas>
     <div id="bdCursors"></div>
     <div id="bdLinks"></div>
+    <div id="bdPyLinks"></div>
     <div class="bd-math" id="bdLink" hidden>
       <label class="bd-lbl" for="bdLinkUrl">Адрес ссылки</label>
       <input id="bdLinkUrl" type="url" spellcheck="false" autocomplete="off" placeholder="https://… — видео, тренажёр, задача">
@@ -165,6 +168,16 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
     <div class="bd-banner" id="bdBanner" hidden></div>
     <div class="bd-hint" id="bdHint">Колесо — двигать лист · Ctrl + колесо — масштаб · Shift — ровный угол</div>
   </div>
+  <aside id="bdPyPanel" hidden aria-label="Редактор Python">
+    <div class="py-head"><strong id="bdPyTitle"></strong>
+      <button id="bdPyNew" type="button">Свой код</button>
+      <button id="bdPyClose" type="button" aria-label="Закрыть Python">×</button>
+    </div>
+    <div id="bdPyEditor"></div>
+    <div class="py-foot"><span>До сохранения изменения видны только тебе.</span>
+      <button type="button" id="bdPyPost">На доску</button>
+    </div>
+  </aside>
   <div class="bd-pop bd-menu" id="bdMenu" hidden></div>
   <div class="bd-pop bd-figs" id="bdFigs" hidden></div>
   <div class="bd-pop bd-figs" id="bdSl" hidden></div>
@@ -173,6 +186,8 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
   <div class="bd-empty" id="bdEmpty"><p>Загружаю доску…</p></div>
   <div class="bd-toast" id="bdToast" hidden></div>
 </div>
+<script src="assets/inf-lab/python.js?v=board1"></script>
+<script src="assets/inf-lab/board.js"></script>
 <script>
 (function(){
 var FIGS = [{"g": "Заготовки для построений", "items": [{"f": "ws_cube.png", "c": "Куб"}, {"f": "ws_tet.png", "c": "Тетраэдр"}, {"f": "ws_tet_mid.png", "c": "Тетраэдр с серединами рёбер"}]}, {"g": "Урок 1 · Аксиомы стереометрии", "items": [{"f": "ris05a_pryamaya_v_ploskosti.png", "c": "Прямая a лежит в плоскости α"}, {"f": "ris05b_peresekayut.png", "c": "Прямая a пересекает плоскость в точке M"}, {"f": "ris05v_dve_ploskosti.png", "c": "Две плоскости пересекаются по прямой"}, {"f": "ax_a1.png", "c": "Аксиома А1: три точки задают плоскость, и единственную"}, {"f": "ris08_zadacha1.png", "c": "Рис. 8 (с. 7) — тетраэдр DABC: E на AB, P на DE, M на DB, K на DC"}, {"f": "ris09_zadacha2.png", "c": "Рис. 9 (с. 8) — параллелепипед; K на DD₁, M на CC₁, прямая KM лежит в грани DCC₁"}]}, {"g": "Урок 2 · Параллельность прямых, прямой и плоскости", "items": [{"f": "ris05a_pryamaya_v_ploskosti.png", "c": "а) прямая лежит в плоскости"}, {"f": "ris05b_peresekayut.png", "c": "б) пересекаются в одной точке"}, {"f": "ris15_priznak_par_pr_pl.png", "c": "в) не имеют общих точек — параллельны"}, {"f": "ris17_zadacha17.png", "c": "Рис. 17: M, N, Q, P — середины DB, DC, AC, AB"}]}, {"g": "Урок 3 · Скрещивающиеся прямые. Угол между прямыми", "items": [{"f": "ris19_estakada.png", "c": "Рис. 19: дорога по эстакаде и дорога под ней — модель скрещивающихся прямых"}, {"f": "ris21_tri_sluchaya.png", "c": "Три случая: пересекаются · параллельны · скрещиваются"}, {"f": "ris20_priznak_skresh.png", "c": "Рис. 20: AB ⊂ α, прямая CD пересекает α в точке C ∉ AB"}, {"f": "ris22_ploskost_cherez_skresh.png", "c": "Рис. 22: плоскость α через AB, параллельная CD"}, {"f": "ris24_sonapravlennye.png", "c": "Рис. 24: сонаправленные и несонаправленные лучи"}, {"f": "ris27_ugol_skresh.png", "c": "Рис. 27: перенос обеих прямых в одну точку"}, {"f": "ris27b_ugol_kluch.png", "c": "Ключевой приём: перенос прямой параллельно самой себе"}]}, {"g": "Урок 4 · Параллельность плоскостей", "items": [{"f": "ris28a_peresek.png", "c": "а) плоскости пересекаются по прямой"}, {"f": "ris28b_parallelny.png", "c": "б) плоскости параллельны"}, {"f": "ris29_priznak_par_ploskostey.png", "c": "Рис. 29: a ∥ a₁, b ∥ b₁, прямые a и b пересекаются в M"}, {"f": "ris30_svoystvo1.png", "c": "Рис. 30: плоскость γ режет α ∥ β по прямым a и b"}, {"f": "ris31_svoystvo2.png", "c": "Рис. 31: AB ∥ CD, обе плоскости параллельны ⟹ AB = CD"}]}, {"g": "Урок 5 · Тетраэдр, параллелепипед и сечения", "items": [{"f": "ris34_tetraedr.png", "c": "Рис. 34: тетраэдр DABC"}, {"f": "ris35_tetraedr_lkef.png", "c": "Рис. 35: тетраэдр LKEF, другой ракурс"}, {"f": "ris36a_param_postroenie.png", "c": "Рис. 36, а: как получается параллелепипед"}, {"f": "ris36b_parallelepiped.png", "c": "Рис. 36, б: стандартное изображение и диагонали"}, {"f": "ris37a_grani.png", "c": "Рис. 37, а"}, {"f": "ris37b_diagonali.png", "c": "Рис. 37, б: точка O — общая середина диагоналей"}, {"f": "ris38_secheniya_tetraedra.png", "c": "Рис. 38: сечения тетраэдра — треугольник и четырёхугольник"}, {"f": "ris39a_treugolnik.png", "c": "Рис. 39, а: треугольник и четырёхугольник"}, {"f": "ris39b_pyatiugolnik.png", "c": "Рис. 39, б: пятиугольник"}, {"f": "ris39v_shestiugolnik.png", "c": "Рис. 39, в: шестиугольник"}, {"f": "ris40a_zadacha1.png", "c": "а) условие"}, {"f": "ris40b_zadacha1.png", "c": "б) NP и BC пересекаются в E"}, {"f": "ris40v_zadacha1.png", "c": "в) случай NP ∥ BC"}, {"f": "ris41a_zadacha2.png", "c": "а) условие"}, {"f": "ris41b_zadacha2.png", "c": "б) сечение PQR"}]}], SLIDES = [
@@ -879,6 +894,36 @@ function draftStorage(){ try { return localStorage; } catch(e) { return {getItem
 var tries = 0, retryT = null, imgs = {}, toSign = {}, signT = null, spaceDown = false, editing = null, lastCur = 0, lastDraft = 0;
 function $(id){ return document.getElementById(id); }
 var cv = $('bdCanvas'), cx = cv.getContext('2d'), stage = $('bdStage'), dpr = 1;
+var pyBoard = window.createPythonBoard({
+  closePops:closePops, toast:toast, find:find, stage:stage,
+  post:function(source, code, result){
+    var old = source && find(source.id);
+    if (source && source.py && (!old || old.s !== source.s || old.result !== source.result)) {
+      toast('Пример изменился. Открой его заново или скопируй код в «Свой код».');
+      return false;
+    }
+    var update = old && old.py;
+    var el = update ? clone(old) : {id:nid(), t:'text', py:true, fs:18, c:'#1f4036', by:me.uid};
+    el.s = code; el.result = result;
+    var size = pyBoard.size(el), c = centerWorld();
+    if (!update) {
+      el.x = old ? old.x : Math.round(c.x - size.w/2);
+      el.y = old ? old.y + old.hh + 16 : Math.round(c.y - size.h/2);
+      // Keep consecutive examples separate, including on a board full of slides.
+      var occupied = els.map(bbox).sort(function(a,b){return a[1]-b[1];});
+      occupied.forEach(function(b){
+        if (el.x < b[2] && el.x + size.w > b[0] && el.y < b[3] && el.y + size.h > b[1]) el.y = b[3] + 16;
+      });
+      commit({k:'add',els:[el]}, {k:'del',ids:[el.id]});
+    } else {
+      commit({k:'upd',els:[el]}, {k:'upd',els:[old]});
+    }
+    if (old && !update && el.y === old.y + old.hh + 16)
+      showArea(old.x, old.y, Math.max(old.ww, size.w), old.hh + 16 + size.h);
+    else showArea(el.x, el.y, size.w, size.h);
+    return true;
+  }
+});
 function nid(){ return (me.uid || 'x').slice(0, 4) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function toast(t){ var e = $('bdToast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 2600); }
 function esc(s){ return K.esc(s); }
@@ -1173,7 +1218,7 @@ function render(){
   els.forEach(function(e){ drawEl(cx, e); });
   Object.keys(drafts).forEach(function(k){ if (drafts[k]) drawEl(cx, drafts[k]); });
   if (cur) drawEl(cx, cur);
-  drawSel(); drawSnap(); drawLasers(); placeCursors(); placeLinks();
+  drawSel(); drawSnap(); drawLasers(); placeCursors(); placeLinks(); pyBoard.place(els, view);
   $('bdZ').textContent = Math.round(view.z * 100) + '%';
   if (lasers.length) draw();
 }
@@ -1201,6 +1246,7 @@ function drawEl(c, e){
   else if (e.t === 'rect') { c.strokeRect(e.x, e.y, e.ww, e.hh); }
   else if (e.t === 'pt') { c.setLineDash([]); c.beginPath(); c.arc(e.x, e.y, 3.6, 0, Math.PI * 2); c.fill();
     if (e.l) { c.font = 'italic 600 21px "Times New Roman",Georgia,serif'; c.textBaseline = 'bottom'; c.fillText(e.l, e.x + 6, e.y - 3); } }
+  else if (e.t === 'text' && e.py) pyBoard.draw(c,e);
   else if (e.t === 'text') { c.font = '600 ' + e.fs + 'px ' + FONT; c.textBaseline = 'top';
     String(e.s).split('\n').forEach(function(line, i){ c.fillText(line, e.x, e.y + i * e.fs * 1.25); }); }
   else if (e.t === 'math') { MF.draw(c, e.s, e.fs, e.x, e.y, e.c); }
@@ -1235,7 +1281,7 @@ function placeLinks(){ var box = $('bdLinks'); if (!box) return; var seen = {};
     var ls = linkSize(e), d = ls.h * view.z; a.style.width = a.style.height = d + 'px';
     a.style.transform = 'translate(' + ((e.x + ls.w - ls.h - view.x) * view.z) + 'px,' + ((e.y - view.y) * view.z) + 'px)'; });
   [].slice.call(box.children).forEach(function(a){ if (!seen[a.id.slice(3)]) a.remove(); }); }
-function textSize(e){ cx.save(); cx.font = '600 ' + e.fs + 'px ' + FONT; var ls = String(e.s).split('\n');
+function textSize(e){ if (e.py) return pyBoard.size(e); cx.save(); cx.font = '600 ' + e.fs + 'px ' + FONT; var ls = String(e.s).split('\n');
   var w = Math.max.apply(null, ls.map(function(l){ return cx.measureText(l).width; })); cx.restore(); return {w: Math.max(w, 10), h: ls.length * e.fs * 1.25}; }
 function bbox(e){
   if (e.t === 'pen') { var a = [1e9, 1e9, -1e9, -1e9]; for (var i = 0; i < e.pts.length; i += 2) { a[0] = Math.min(a[0], e.pts[i]); a[1] = Math.min(a[1], e.pts[i + 1]); a[2] = Math.max(a[2], e.pts[i]); a[3] = Math.max(a[3], e.pts[i + 1]); } return a; }
@@ -1489,6 +1535,7 @@ function fit(){ if (!els.length) { view = {x: -40, y: -40, z: 1}; draw(); return
 
 /* ── текст ── */
 function openText(e, p, label){
+  if (e && e.py) { pyBoard.open(e); return; }
   var ta = $('bdText'); editing = {e: e, p: p, label: !!label};
   var fs = e && e.t === 'text' ? e.fs : (width >= 8 ? 32 : width >= 4 ? 24 : 20);
   var x = e ? (label ? e.x + 6 : e.x) : p.x, y = e ? (label ? e.y - 26 : e.y) : p.y;
@@ -1843,10 +1890,10 @@ function confirmBox(t){ return window.confirm(t); }
 $('bdExport').addEventListener('click', exportPng);
 stage.addEventListener('dragover', function(ev){ ev.preventDefault(); });
 stage.addEventListener('drop', function(ev){ ev.preventDefault(); var f = ev.dataTransfer.files[0]; if (f) addFile(f, W2(ev)); });
-window.addEventListener('paste', function(ev){ if (!board || editing) return; var it = [].slice.call((ev.clipboardData || {}).items || []).find(function(i){ return i.type.indexOf('image/') === 0; });
+window.addEventListener('paste', function(ev){ if (!board || editing || $('bdPyPanel').contains(ev.target)) return; var it = [].slice.call((ev.clipboardData || {}).items || []).find(function(i){ return i.type.indexOf('image/') === 0; });
   if (it) { ev.preventDefault(); addFile(it.getAsFile()); } });
 window.addEventListener('keydown', function(ev){
-  if (!board || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+  if (!board || $('bdPyPanel').contains(document.activeElement) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
   var k = ev.key.toLowerCase(), mod = ev.ctrlKey || ev.metaKey;
   if (mod && k === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; } if (mod && k === 'y') { ev.preventDefault(); redo(); return; }
   if (mod && (k === '=' || k === '+')) { ev.preventDefault(); zoomBy(1.25); return; } if (mod && k === '-') { ev.preventDefault(); zoomBy(.8); return; }
@@ -1985,7 +2032,7 @@ function addSlides(d, from, to){
   if (lastSlide && from === lastSlide.k + 1 && d === lastSlide.d) { var prev = find(lastSlide.id); if (prev) { x = prev.x + prev.ww + gap; y = prev.y; } }
   for (var k = from; k <= to; k++) list.push({id: nid(), t: 'img', src: slSrc(d, k), x: x + (k - from) * (W0 + gap), y: y, ww: W0, hh: H0, sl: 1});
   commit({k: 'add', els: list}, {k: 'del', ids: list.map(function(e){ return e.id; })});
-  var last = list[list.length - 1]; lastSlide = {d: d, k: to, id: last.id}; nextBtn();
+  pyBoard.close(); var last = list[list.length - 1]; lastSlide = {d: d, k: to, id: last.id}; nextBtn();
   if (list.length === 1) showArea(last.x, last.y, last.ww, last.hh); else { var f = list[0]; showArea(f.x, f.y, (W0 + gap) * list.length - gap, H0); }
   setTool('pen');
 }
@@ -2087,7 +2134,7 @@ async function openBoard(id){
   if (!b) { showEmpty('<h2>Нет доступа к этой доске</h2><p class="muted">Доска открывается только учителю и ученику, для которого она создана.</p>'); return; }
   if (sync) sync.close(); pendingView = null;
   var bl = boards.find(function(x){ return x.id === b.id; }); board = {id: b.id, student_id: b.student_id, title: b.title, lesson_id: bl ? bl.lesson_id : null}; els = (b.data && b.data.els) || []; bg = (b.data && b.data.bg) || 'grid';
-  lastSlide = null; nextBtn(); undoS = []; redoS = []; sel = null; drafts = {}; cursors = {}; $('bdCursors').innerHTML = ''; btns(); dirty = false; status();
+  pyBoard.reset(); lastSlide = null; nextBtn(); undoS = []; redoS = []; sel = null; drafts = {}; cursors = {}; $('bdCursors').innerHTML = ''; btns(); dirty = false; status();
   document.body.classList.add('board-open'); $('bdTitle').textContent = b.title; $('bdEmpty').hidden = true; $('bdBar').hidden = false; stage.hidden = false; $('bdShow').hidden = !isT;
   var u = new URL(location.href); u.searchParams.set('b', b.id); u.searchParams.delete('s'); history.replaceState(null, '', u);
   var boardSync;

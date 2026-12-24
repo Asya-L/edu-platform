@@ -103,7 +103,7 @@
       }
       painted.scrollLeft = input.scrollLeft;
       painted.scrollTop = input.scrollTop;
-      panel.closest('.slide').classList.toggle('long',input.value.split('\n').length>=6);
+      panel.closest('.slide')?.classList.toggle('long',input.value.split('\n').length>=6);
       revision++;
       out.className = 'idle';
       out.textContent = original ? 'Что получится?' : 'Вывод';
@@ -135,6 +135,7 @@
         out.textContent = error || output || 'Нет вывода. Добавь print().';
         out.scrollTop = 0;
       } catch {
+        if (revision !== current) return;
         out.className = 'error';
         out.textContent = 'Не удалось загрузить Python. Проверь подключение и повтори запуск.';
       } finally { button.disabled = false; }

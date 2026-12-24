@@ -66,7 +66,7 @@
   window.makeModel = function(slide,setCode) {
     const name=slide.dataset.demo, el=slide.querySelector('.model');
     const template=slide.querySelector('textarea').value;
-    let pick=name==='trios'?2:0,k=0,alt=0,shown=false;
+    let pick=['trios','append'].includes(name)?2:0,k=0,alt=0,shown=false;
     const setN=n=>setCode(template.replace(/^n = \d+/, 'n = '+n));
     function render() {
       if (stories[name]) return scenes(stories[name],k);

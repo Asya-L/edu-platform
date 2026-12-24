@@ -1,0 +1,40 @@
+#bdPython,#bdPyLinks button,#bdPyPanel .run{background:#285140;color:white}
+#bdPython:hover,#bdPyLinks button:hover,#bdPyPanel .run:hover{background:#173d30}
+#bdPyLinks{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#bdPyLinks button{position:absolute;pointer-events:auto;top:0;left:0;border:0;border-radius:20px;cursor:pointer;font:700 13px var(--f-body);padding:5px 12px;white-space:nowrap;touch-action:manipulation}
+#bdPyPanel{position:absolute;z-index:15;right:12px;top:var(--py-top);width:min(510px,46vw);max-height:calc(100dvh - var(--py-top) - 10px);overflow:auto;overscroll-behavior:contain;background:#fcfaf2;color:#1f4036;border:1px solid #aba68f;border-radius:15px;box-shadow:0 10px 36px #172f292b;font:600 14px/1.35 var(--f-body)}
+#bdPyPanel :is(.py-head,.py-foot,.bar,.console){display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}
+#bdPyPanel button{cursor:pointer;background:transparent;color:inherit;font:700 14px var(--f-body);border:0;border-radius:20px;padding:7px 10px}
+#bdPyPanel button:hover{background:#e2e8dd}
+#bdPyPanel button:disabled{opacity:.55;cursor:default}
+#bdPyPanel strong{font:700 17px var(--f-head)}
+#bdPyTitle{margin-right:auto}
+#bdPyPanel #bdPyClose{font:23px/1 Arial;padding:5px 9px}
+#bdPyPanel .bar{background:#edf1e8;border-block:1px solid #d5cbb4;padding-block:4px}
+#bdPyPanel .bar strong{font:italic 600 18px Georgia,serif}
+#bdPyPanel .source{position:relative;height:var(--py-height,clamp(145px,32dvh,350px))}
+#bdPyPanel .source :is(pre,textarea){position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:14px;border:0;resize:none;tab-size:4;white-space:pre;overflow:hidden;overflow-wrap:normal;word-break:normal;font:17px/1.45 Menlo,Consolas,monospace;font-variant-ligatures:none;background:none;color:inherit}
+#bdPyPanel .source textarea{color:transparent;caret-color:#9b4c2b;overflow:auto;outline-offset:-2px}
+#bdPyPanel .source textarea::selection{background:#78a77860}
+#bdPyPanel .keyword,#bdPyPanel .number{color:#914221}
+#bdPyPanel .string{color:#215784}
+#bdPyPanel .console{background:#edf1e8;border-block:1px solid #d5cbb4;align-items:flex-start}
+#bdPyPanel .run,#bdPyPost{white-space:nowrap}
+#bdPyPanel .run{color:#fff;background:#285140}
+#bdPyPanel output{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:19dvh;overflow:auto;font:600 16px/1.4 Menlo,Consolas,monospace;padding:6px;color:#8f4126}
+#bdPyPanel output.idle{font:600 14px var(--f-body);color:#4b554b}
+#bdPyPanel .py-foot{font-size:12px;color:#4b554b}
+#bdPyPanel #bdPyPost{background:#914525;color:#fff;padding-inline:16px}
+#bdPyPanel #bdPyPost:hover{background:#733318}
+@media(max-width:850px),(max-height:570px){
+  #bdPyPanel{position:fixed;top:auto;bottom:6px;right:6px!important;width:min(510px,calc(100vw - 12px));max-height:95dvh}
+  #bdPyPanel .source{height:28dvh}
+  #bdPyPanel :is(.py-head,.py-foot,.bar,.console){padding:6px 9px}
+  #bdPyPanel .py-head strong{font-size:15px}
+}
+@media(max-width:520px){
+  #bdBar .bd-grp{max-width:100%;flex-wrap:wrap}
+  #bdBar .bd-b{width:32px;height:34px}
+  #bdBar .bd-title{max-width:46vw}
+  #bdBar .bd-right{flex-wrap:wrap;gap:3px}
+}

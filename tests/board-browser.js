@@ -43,7 +43,9 @@ async function open(page,id='board-a') {
         },realtime);
         async function tab(id) {
           const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-          await p.addInitScript(id=>sessionStorage.setItem('mockSessionTab',JSON.stringify({user:{id,email:id==='u1'?'teacher@test.local':'kid@test.local'}})),id);
+          await p.addInitScript(id=>{
+            if (window === window.top) sessionStorage.setItem('mockSessionTab',JSON.stringify({user:{id,email:id==='u1'?'teacher@test.local':'kid@test.local'}}));
+          },id);
           await open(p);return p;
         }
         await run({teacher:await tab('u1'),student:await tab('u2'),context,tab});
@@ -58,6 +60,33 @@ async function open(page,id='board-a') {
       await open(teacher);assert.equal((await objects(teacher)).length,2);
     });
     if(process.env.BASELINE_BOARD && !process.env.BOARD_SCENARIO) return;
+    await scenario('BOARD-UI-14 Python drafts stay local and posted code can be run by the other participant',async({teacher,student})=>{
+      const editor = '#bdPyPanel textarea';
+      await teacher.click('#bdPython');
+      await teacher.locator(editor).focus();
+      await teacher.keyboard.insertText('n = 6\nprint(bin(n))');
+      await teacher.keyboard.press('Control+Enter');
+      await teacher.waitForSelector('#bdPyPanel .run:enabled');
+      assert.equal(await teacher.textContent('#bdPyPanel output'),'0b110');
+      assert.equal((await objects(teacher)).length,0);
+      await teacher.click('#bdPyPost');
+      await flush(teacher);
+      await student.waitForFunction(()=>window.__board.els().some(e=>e.py && e.result==='0b110'));
+      assert(await student.locator('#bdPyPanel').isHidden());
+      await student.getByRole('button',{name:'Открыть код Python с доски'}).click();
+      assert.equal(await student.inputValue(editor),'n = 6\nprint(bin(n))');
+      await student.fill(editor,'print(int("100", 3))');
+      await student.click('#bdPyPanel .run');
+      await student.waitForSelector('#bdPyPanel .run:enabled');
+      assert.equal(await student.textContent('#bdPyPanel output'),'9');
+      assert.equal((await objects(teacher))[0].result,'0b110');
+      await student.click('#bdPyPost');
+      await flush(student);
+      await teacher.waitForFunction(()=>window.__board.els()[0].result==='9');
+      await open(teacher,'board-b');
+      await teacher.click('#bdPython');
+      assert.equal(await teacher.inputValue(editor),'');
+    },true);
     await scenario('BOARD-UI-02 new changes during delayed save reach the database',async({teacher})=>{
       await teacher.evaluate(()=>sessionStorage.setItem('mockBoardDelay','600'));
       await point(teacher);
