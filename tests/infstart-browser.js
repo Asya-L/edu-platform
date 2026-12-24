@@ -107,6 +107,14 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
     assert.equal(await code.inputValue(),'for n in range(3):\n    print(n)');
     await page.click('#bdPyClose');
     await page.click('#bdSlBtn');
+    for (const [lesson,slide,expected] of [[3,7,'8 68\n11 92\n13 54'],[4,5,'37\n37'],[5,6,'2\n4\n6']]) {
+      await page.selectOption('#bdSlD','infstart'+lesson+'-lab');
+      await page.locator('#bdSl [data-k="'+slide+'"]').click();
+      await page.getByRole('button',{name:'Python · Урок '+lesson+' · Слайд '+slide, exact:true}).click();
+      await runPython(expected);
+      await page.click('#bdPyClose');
+      await page.click('#bdSlBtn');
+    }
     await page.locator('#bdSlD').selectOption('infstart5-lab');
     assert(await page.locator('#bdSl a[href="sinfstart5.html"]').isVisible());
     assert.equal(await page.locator('#bdSl [data-k]').count(), 13);
@@ -132,20 +140,20 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
       assert.equal(await page.locator('#' + slug + '-homework .task').count(), 7);
       assert.equal(await page.locator('#teacher-practice').count(), 0);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2));
-      const theory = i <= 2 && await page.evaluate(() => ({
+      const theory = await page.evaluate(() => ({
         links:[...document.querySelectorAll('main a.kicker')].map(a=>a.getAttribute('href')),
         titles:[...document.querySelectorAll('main a.kicker + h3')].map(h=>h.textContent),
-        code:[...document.querySelectorAll('main details pre code')].map(c=>c.textContent)
+        code:[...document.querySelectorAll('main details:has(a[href^="sinfstart"]) pre code')].map(c=>c.textContent),
+        practice:[...document.querySelectorAll('main [id$="-practice"] .task')].map(t=>t.textContent.trim())
       }));
       await page.goto(SITE + 's' + slug + '.html');
       assert.equal(await page.textContent('#cnt'), '1 / 13');
       assert.equal(await page.locator('.slide.lab textarea').count(),8);
       assert.equal(await page.locator('.practice .task').count(),8);
-      if (theory) {
-        assert.deepEqual(theory.links,Array.from({length:13},(_,j)=>'s'+slug+'.html#'+(j+1)));
-        assert.deepEqual(theory.titles,await page.locator('.slide:not(.exam) :is(h1,h2)').allTextContents());
-        assert.deepEqual(theory.code,await page.locator('.lab textarea').evaluateAll(nodes=>nodes.map(t=>t.value)));
-      }
+      assert.deepEqual(theory.links,Array.from({length:13},(_,j)=>'s'+slug+'.html#'+(j+1)));
+      assert.deepEqual(theory.titles,await page.locator('.slide:not(.exam) :is(h1,h2)').allTextContents());
+      assert.deepEqual(theory.code,await page.locator('.lab textarea').evaluateAll(nodes=>nodes.map(t=>t.value)));
+      assert.deepEqual(theory.practice,await page.locator('.practice .task').evaluateAll(nodes=>nodes.map(t=>t.textContent.trim())));
       await page.click('#next');
       const current = page.locator('.slide.on');
       if(i===1){
@@ -163,6 +171,17 @@ const quizIds = Array.from({length:5}, (_, i) => ['a', 'b'].map(letter => 'quiz-
         assert.equal(await current.locator('output').textContent(),'4');
         await current.locator('.restore').click();
         assert.equal(await current.locator('textarea').inputValue(),'print(bin(5))');
+      }
+      if (i===5) {
+        await page.click('#cnt');
+        await page.locator('dialog > button').nth(4).click();
+        await current.getByRole('button',{name:'n = 9'}).click();
+        assert.match(await current.locator('textarea').inputValue(),/^n = 9\n/);
+        for (let step=0;step<3;step++) await current.locator('[data-step="1"]').click();
+        assert.match(await current.locator('.model .note').textContent(),/38/);
+        await current.locator('.run').click();
+        await current.locator('.run:enabled').waitFor();
+        assert.equal(await current.locator('output').textContent(),'38');
       }
       await page.click('#cnt');
       await page.locator('dialog > button').nth(8).click();

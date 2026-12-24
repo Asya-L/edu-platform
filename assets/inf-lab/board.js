@@ -6,7 +6,7 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
   const drafts = new Map(), decks = new Map(), badges = new Map();
   let active, request = 0, lastView;
   const isCard = e => e.t === 'text' && e.py === true;
-  const slide = e => e.t === 'img' && /^sl:infstart([12])-lab\/(0[1-9]|1[0-3])$/.exec(e.src);
+  const slide = e => e.t === 'img' && /^sl:infstart([1-5])-lab\/(0[1-9]|1[0-3])$/.exec(e.src);
 
   // The board reads exactly the program printed in the lesson, including its indentation.
   async function example(n, k) {
@@ -46,7 +46,7 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
       const top = (source.y-lastView.y)*z + height*.25;
       const edge = stage.clientWidth - (source.x-lastView.x + source.ww*.95)*z;
       offset = Math.max(10, Math.min(top,free - 370));
-      panel.style.setProperty('--py-height', Math.max(145, Math.min(height*.62 - 204, free-offset-235))+'px');
+      panel.style.setProperty('--py-height', Math.max(145, Math.min(height*.62 - 168, free-offset-188))+'px');
       right = Math.max(12, Math.min(edge-10,stage.clientWidth*.19));
     }
     panel.style.right = right+'px';
@@ -56,6 +56,7 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
     closePops();
     const ticket = ++request;
     const match = source && slide(source);
+    panel.classList.toggle('slide-code', !!match);
     const card = source && isCard(source);
     const key = source ? source.id : null;
     const title = match ? 'Урок '+match[1]+' · Слайд '+Number(match[2]) : card ? 'Пример с доски' : 'Черновик';

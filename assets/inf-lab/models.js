@@ -189,13 +189,13 @@
             big(n+' = 5 · '+Math.floor(n/5)+' + '+tag(n%5))+buttons(['17 штук','20 штук','19 штук'],pick);
         }
         case 'vars': case 'if': {
-          const vars=name==='vars',n=(vars?14:6)+(vars?-pick:pick),q=Math.floor(n/3),r=4*n+(n%2?2:1);
+          const vars=name==='vars', inputs=vars?[14,13]:[6,7,9], n=inputs[pick], q=Math.floor(n/3), r=4*n+(n%2?2:1);
           setN(n);
           const lines=vars?[0,1,2,3]:[0,1,n%2?4:2,5];
           slide.querySelectorAll('.source .line').forEach((row,i)=>row.classList.toggle('running',i===lines[k]));
           const values=vars?[['n',n],['q',k>=1?q:'?'],['digit',k>=2?n%3:'?']]:[['n',n],['n % 2',k>=1?n%2:'?'],['r',k>=2?r:'?']];
           const captions=vars?['Запомнили число под именем n.','Считаем полные тройки.','Находим остаток от деления на 3.',`Вывод программы — ${q} ${n%3}.`]:['Сначала задаём число.',n%2?'Остаток равен 1. Переходим к else.':'Условие истинно. Идём по ветке if.',n%2?'Выполняем 4 · n + 2.':'Выполняем 4 · n + 1.',`На экране появится ${r}.`];
-          return buttons((vars?[14,13]:[6,7,9]).map(x=>'n = '+x),pick)+
+          return buttons(inputs.map(x=>'n = '+x),pick)+
             `<div class="registers">${values.map(([label,val])=>`<span>${label}<b>${val}</b></span>`).join('')}</div>`+
             note(captions[k])+next(k,3,'Ещё строка');
         }
