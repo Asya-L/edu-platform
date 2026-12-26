@@ -28,7 +28,9 @@ let source=read('assets/catalogs.js'),data=range(source,'data').value;
 for(const d of packs){
  const s=short(d.id),oldPrefix=d.id.startsWith('ma')?'ma':d.id.startsWith('mg')?'mg':d.id[0];
  const group=data.groups.find(g=>g[1].some(t=>t[0]===d.previousId));if(!group)throw Error('Unknown group '+d.id);
- if(!group[1].some(t=>t[0]===d.id))group[1].push([d.id,d.kicker.replace(d.subject+' · ','')+' · '+d.title]);
+ const section=d.kicker.match(/§\s*(\d+)/);
+ const label=/^g\d+$/.test(d.id)?'Урок '+s+' · ':section?'§ '+section[1]+' ':'Дополнительный раздел · ';
+ if(!group[1].some(t=>t[0]===d.id))group[1].push([d.id,label+d.title]);
  data.quizzes['quiz-'+d.id+'a']=d.title+' · тест в классе';data.quizzes['quiz-'+d.id+'b']=d.title+' · тест домой';
  data.worksheets['ws'+s]=d.subject+' · '+d.title+' · рабочий лист';
  const hw=d.homework.map((t,i)=>'Д'+(i+1)+'. '+plain(t.promptHtml)).join('\n\n');
