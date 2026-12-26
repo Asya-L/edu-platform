@@ -305,6 +305,23 @@ function addG5AdvancedSolutions(block, solutions){
   });
   return true;
 }
+async function classicAlimov18(original) {
+  try {
+    var response = await fetch('a18.html', {cache:'no-cache'});
+    if (!response.ok) return original;
+    var page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    var lesson = new DOMParser().parseFromString(original, 'text/html');
+    var main = lesson.querySelector('main'), practice = main.querySelector('#practice');
+    var theory = page.querySelector('#theory'), hero = page.querySelector('.hero');
+    if (!hero || !theory || !practice || practice.parentNode !== main) return original;
+    while (main.firstChild !== practice) main.firstChild.remove();
+    main.before(page.querySelector('.crumbs').parentNode, hero);
+    main.prepend(theory);
+    return lesson.head.innerHTML + lesson.body.innerHTML;
+  } catch (error) {
+    return original;
+  }
+}
 async function addSectionPractice(html){
   // Share the pupil exercises without changing the encrypted teacher material.
   try {
@@ -382,6 +399,7 @@ async function route(){
       var p = cache[name];
       if (!p) {
         p = Object.hasOwn(infLessons, name) ? await loadInformatics(name) : JSON.parse(new TextDecoder().decode(await open('t/' + name + '.bin')));
+        if (name === 'a18') p.html = await classicAlimov18(p.html);
         if (!p.retry) cache[name] = p;
       }
     } catch(e) { if (location.hash !== hash) return; keys = {}; fail(e.message === 'nokey' ? 'Эта часть сайта открыта только учителю.' : 'Страница не загрузилась. Проверьте интернет и обновите страницу.'); return; }
