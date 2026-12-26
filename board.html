@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Доска</title>
-<script>document.documentElement.dataset.page="board";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=d4b70a7c"></script><script src="assets/board-sync.js?v=20261118"></script>
+<script>document.documentElement.dataset.page="board";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=d4b70a7c"></script><script src="assets/board-sync.js?v=20261224"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -35,7 +35,8 @@ body.board-page{overscroll-behavior:none}
 .bd-title{font:900 17px var(--f-head);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bd-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink-soft)}
 .bd-peer{display:inline-flex;align-items:center;gap:6px} .bd-peer i{width:9px;height:9px;border-radius:50%;background:#C9C3D6;display:inline-block}
-.bd-peer.on i{background:#2E9E6A;box-shadow:0 0 0 3px rgba(46,158,106,.2)} .bd-peer.on{color:var(--mint-d)}
+.bd-peer.background i{background:#B66B17} .bd-peer.background{color:var(--peach-d)}
+.bd-peer.active i{background:#2E9E6A;box-shadow:0 0 0 3px rgba(46,158,106,.2)} .bd-peer.active{color:var(--mint-d)}
 .bd-stage{position:relative;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 .bd-stage canvas{display:block}
 .bd-stage[data-tool=pen],.bd-stage[data-tool=line],.bd-stage[data-tool=arrow],.bd-stage[data-tool=circ],.bd-stage[data-tool=rect],.bd-stage[data-tool=pt]{cursor:crosshair}
@@ -132,7 +133,7 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
       <button type="button" class="bd-b" id="bdExport" title="Скачать картинкой" aria-label="Скачать картинкой"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4l4 4 4-4M4 15v2h12v-2"/></svg></button>
       <button type="button" class="bd-b" id="bdClear" title="Очистить доску" aria-label="Очистить доску"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M5.5 6l1 11h7l1-11"/></svg></button>
     </div>
-    <div class="bd-right"><span class="bd-peer" id="bdPeer"><i></i><span></span></span><span id="bdSave"></span></div>
+    <div class="bd-right"><span class="bd-peer" id="bdPeer" role="status"><i></i><span></span></span><span id="bdSave"></span></div>
   </div>
   <div class="bd-stage" id="bdStage" hidden>
     <canvas id="bdCanvas"></canvas>
@@ -1357,6 +1358,10 @@ async function addFile(file, at){
 /* ── операции, отмена, сохранение ── */
 function find(id){ for (var i = 0; i < els.length; i++) if (els[i].id === id) return els[i]; return null; }
 function apply(op, remote){
+  if (remote && op._id && sync) {
+    if (op.k === 'add') op.els.forEach(function(e){ delete drafts[e.by || '']; });
+    sync.receive(op,op._id); return;
+  }
   if (op.k === 'add') op.els.forEach(function(e){ if (!find(e.id)) els.push(e); if (remote) delete drafts[e.by || '']; });
   else if (op.k === 'del') { els = els.filter(function(e){ return op.ids.indexOf(e.id) < 0; }); if (op.ids.indexOf(sel) >= 0) sel = null; }
   else if (op.k === 'upd') op.els.forEach(function(e){ for (var i = 0; i < els.length; i++) if (els[i].id === e.id) els[i] = e; });
@@ -1364,10 +1369,7 @@ function apply(op, remote){
   else if (op.k === 'set') { els = op.els; }
   else if (op.k === 'bg') bg = op.bg;
   draw();
-  if (sync) {
-    if (remote) { if (op._id) sync.receive(op, op._id); }
-    else { var queued = clone(op); delete queued._id; op._id = sync.enqueue(queued); }
-  }
+  if (sync && !remote) { var queued = clone(op); delete queued._id; op._id = sync.enqueue(queued); }
 }
 function commit(op, inv){
   if (op.k === 'clear') { op = {k:'del',ids:els.map(function(e){ return e.id; })}; inv = {k:'add',els:clone(els)}; }
@@ -1387,43 +1389,150 @@ function status(){
 function syncView(data){
   if (act || editing || mathEd || linkEd) { pendingView = data; return; }
   pendingView = null; els = data.els || []; bg = data.bg || 'grid';
+  Object.keys(drafts).forEach(function(k){ if (drafts[k] && find(drafts[k].id)) delete drafts[k]; });
   if (sel && !find(sel)) sel = null; draw();
 }
 function finishSyncView(){ if (pendingView) { var v = pendingView; pendingView = null; syncView(v); } }
 window.addEventListener('beforeunload', function(ev){ if (sync && sync.dirty()) { save(); ev.preventDefault(); ev.returnValue = ''; } });
 window.addEventListener('pagehide', function(){ if (sync) sync.flush(); });
-window.addEventListener('online', function(){ if (sync) { sync.flush(); sync.refresh(); } });
-document.addEventListener('visibilitychange', function(){ if (sync) { if (document.hidden) sync.flush(); else sync.refresh(); } });
+window.addEventListener('online', resumeBoard);
+window.addEventListener('pageshow', function(ev){ if (ev.persisted) resumeBoard(); });
+document.addEventListener('visibilitychange', resumeBoard);
+function resumeBoard(){
+  if (!sync) return;
+  if (document.hidden) sync.flush();
+  else {
+    if (sync.dirty()) sync.flush();
+    if (!live) connect();
+    else send('hello', {});
+  }
+  if (live) trackTab();
+  startPoll(); refreshNow();
+}
 
-/* ── живая связь ── */
-function send(ev, payload){ if (ch && live) ch.send({type: 'broadcast', event: ev, payload: payload}); }
+/* ── живая связь и резервный обмен ── */
+var generation = 0, stableT, draftTimes = {}, pulse = null, nextView = null, lastView = null;
+var tabId = crypto.randomUUID(), legacy = false, startedAt;
+function send(ev, payload){
+  if (ch && live) ch.send({type:'broadcast',event:ev,payload:payload}).catch(function(){});
+}
+function trackTab(){
+  ch.track({r:me.role,n:me.name,visible:!document.hidden,tab:tabId}).catch(function(){});
+}
+function showTeacherView(p){
+  if (isT || !p || (p.token && p.token === lastView) || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !(p.z > 0 && p.z <= 20)) return;
+  lastView = p.token;
+  view = {x:p.x,y:p.y,z:p.z}; draw(); toast('Учитель показал свою часть доски');
+}
+function shareView(){
+  nextView = {x:view.x,y:view.y,z:view.z,token:crypto.randomUUID()};
+  send('view',nextView); refreshNow();
+}
 async function connect(){
-  clearTimeout(retryT); if (ch) { try { sb.removeChannel(ch); } catch(e){} ch = null; } live = false; peers();
-  try { var s = (await sb.auth.getSession()).data.session; if (s && sb.realtime && sb.realtime.setAuth) sb.realtime.setAuth(s.access_token); } catch(e){}
-  var my = ch = sb.channel('board:' + board.id, {config: {private: true, broadcast: {self: false}, presence: {key: me.uid}}});
-  my.on('broadcast', {event: 'op'}, function(m){ if (my === ch) apply(m.payload, true); })
-    .on('broadcast', {event: 'draft'}, function(m){ drafts[m.payload.by] = m.payload.el; draw(); })
-    .on('broadcast', {event: 'cur'}, function(m){ var p = m.payload; cursors[p.by] = {x: p.x, y: p.y, n: p.n, r: p.r, t: Date.now()}; placeCursors(); })
-    .on('broadcast', {event: 'laser'}, function(m){ m.payload.pts.forEach(function(p){ lasers.push({x: p[0], y: p[1], t: Date.now(), by: m.payload.by}); }); draw(); })
-    .on('broadcast', {event: 'view'}, function(m){ if (!isT) { view = m.payload; draw(); toast('Учитель показал свою часть доски'); } })
-    .on('broadcast', {event: 'hello'}, function(){ if (my === ch && sync) sync.refresh(); })
-    .on('broadcast', {event: 'saved'}, function(m){ if (my === ch && sync) sync.ack(m.payload.ids); })
-    .on('presence', {event: 'sync'}, peers)
-    .subscribe(function(st){
+  var attempt = ++generation, old = ch;
+  clearTimeout(retryT); clearTimeout(stableT); ch = null; live = false; peers();
+  function retry(){
+    if (attempt !== generation) return;
+    live = false; clearTimeout(stableT); peers();
+    if (retryT) return;
+    retryT = setTimeout(function(){
+      retryT = null;
+      if (attempt === generation && !live && !document.hidden) connect();
+    }, Math.min(30000,2000*Math.pow(2,tries++)));
+  }
+  retryT = null;
+  try {
+    if (old) await sb.removeChannel(old);
+    var s = (await sb.auth.getSession()).data.session;
+    if (s && sb.realtime && sb.realtime.setAuth) await sb.realtime.setAuth(s.access_token);
+    if (attempt !== generation) return;
+    var my = ch = sb.channel('board:' + board.id, {config:{private:true,broadcast:{self:false},presence:{key:me.uid}}});
+    function listen(event,fn){
+      my.on('broadcast',{event:event},function(m){ if (my === ch) fn(m.payload); });
+    }
+    listen('op',function(op){ apply(op,true); });
+    listen('draft',function(p){ drafts[p.by] = p.el; draftTimes[p.by] = Date.now(); draw(); });
+    listen('cur',function(p){ cursors[p.by] = {x:p.x,y:p.y,n:p.n,r:p.r,t:Date.now()}; placeCursors(); });
+    listen('laser',function(m){ m.pts.forEach(function(p){ lasers.push({x:p[0],y:p[1],t:Date.now(),by:m.by}); }); draw(); });
+    listen('view',showTeacherView);
+    listen('hello',function(){ sync.refresh(); });
+    listen('saved',function(p){ sync.ack(p.ids,p.revision); });
+    my.on('presence',{event:'sync'},peers).subscribe(function(st){
       if (my !== ch) return;
-      if (st === 'SUBSCRIBED') { live = true; tries = 0; my.track({r: me.role, n: me.name}); send('hello', {}); peers(); }
-      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { live = false; peers();
-        var id = board && board.id; clearTimeout(retryT); retryT = setTimeout(function(){ if (board && board.id === id && !live) connect(); }, Math.min(30000, 2000 * Math.pow(2, tries++))); }
+      if (st === 'SUBSCRIBED') {
+        live = true; clearTimeout(retryT); retryT = null; clearTimeout(stableT);
+        stableT = setTimeout(function(){ tries = 0; },15000);
+        trackTab(); send('hello',{}); peers(); sync.refresh();
+      } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') retry();
     });
+  } catch(e) { retry(); }
 }
 function peers(){
-  var e = $('bdPeer'), on = false, who = isT ? 'Ученик' : 'Учитель';
-  if (ch && live && ch.presenceState) { var ps = ch.presenceState(); Object.keys(ps).forEach(function(k){ if (k !== me.uid && (ps[k] || []).some(function(x){ return x.r !== me.role; })) on = true; }); }
-  e.className = 'bd-peer' + (on ? ' on' : ''); e.querySelector('span').textContent = !live ? 'без живой связи' : on ? who + ' на доске' : who + ' не подключён';
+  var e = $('bdPeer'), who = isT ? 'Ученик' : 'Учитель';
+  var fresh = pulse && Date.now()-pulse.at < 9500, state = fresh ? pulse.peer : 'unknown';
+  var ps = live && ch && ch.presenceState && ch.presenceState();
+  var remote = ps && Object.keys(ps).filter(function(k){ return k !== me.uid; })
+    .reduce(function(list,k){ return list.concat(ps[k] || []); },[]).filter(function(x){ return x.r !== me.role; });
+  // Older tabs have no heartbeat. Use their live presence during a rolling update.
+  if (remote && remote.length && (!pulse || legacy || (state === 'absent' && remote.some(function(x){ return !x.tab; })))) {
+    state = remote.some(function(x){ return x.visible !== false; }) ? 'active' : 'background';
+  } else if (live && legacy) state = 'absent';
+  var labels = {active:who+' на доске',background:'Вкладка '+(isT?'ученика':'учителя')+' в фоне',
+    absent:who+' не подключён',unknown:pulse || Date.now()-startedAt > 9500 ? 'Связь прервана' : 'Проверяю подключение…'};
+  var backup = !live || (state === 'active' && !(remote && remote.length));
+  var label = labels[state] + (backup && state !== 'unknown' ? ' · резервная связь' : '');
+  if (label !== e.textContent) {
+    e.className = 'bd-peer ' + state; e.querySelector('span').textContent = label;
+    e.title = backup && fresh ? 'Изменения приходят через резервное соединение' : '';
+    if (!stage.hidden) layout();
+  }
+  return backup;
+}
+function refreshNow(){
+  var current = sync, hidden = document.hidden, pending = nextView;
+  if (!current) return;
+  current.refresh().then(function(){
+    // A previous request may have started before the tab switched or Show was clicked.
+    if (sync === current && ((pulse && pulse.hidden !== hidden) || (pending && pending === nextView))) current.refresh();
+  });
 }
 function startPoll(){
-  clearInterval(pollT);
-  pollT = setInterval(function(){ if (sync && !document.hidden) sync.refresh(); }, 1250);
+  clearTimeout(pollT);
+  var current = sync;
+  function tick(){
+    if (sync !== current) return;
+    var backup = peers();
+    Object.keys(draftTimes).forEach(function(k){
+      if (Date.now()-draftTimes[k] > 4000) { delete draftTimes[k]; delete drafts[k]; draw(); }
+    });
+    current.refresh();
+    pollT = setTimeout(tick,document.hidden ? 4000 : backup ? 450 : 950);
+  }
+  tick();
+}
+async function boardRequest(current,name,args,since,revision,ids,signal){
+  function run(req){ return req.abortSignal ? req.abortSignal(signal) : req; }
+  var read = name === 'edu_board_get', hidden = document.hidden, shown = read && nextView;
+  if (!legacy) {
+    var params = Object.assign({},args,{p_tab:tabId,p_visible:!hidden,p_revision:revision,p_since:since || null});
+    if (shown) params.p_view = shown;
+    if (ids) params.p_ids = ids;
+    var r = await run(sb.rpc('edu_board_exchange',params));
+    if (signal.aborted) throw new Error('Request expired');
+    if (!r.error) {
+      if (!read) return r;
+      if (sync === current) {
+        pulse = {at:Date.now(),peer:r.data.peer,hidden:hidden};
+        if (shown === nextView) nextView = null;
+        peers(); showTeacherView(r.data.view);
+      }
+      return {data:[r.data]};
+    }
+    if (r.error.code !== 'PGRST202') return r;
+    legacy = true;
+  }
+  var req = sb.rpc(name,args);
+  return run(read && since ? req.gt('updated_at',since) : req);
 }
 
 /* ── геометрия: попадание, привязка ── */
@@ -1486,7 +1595,7 @@ cv.addEventListener('pointerdown', function(ev){
 });
 window.addEventListener('pointermove', function(ev){
   if (!board || stage.hidden) return; var p = W2(ev), now = Date.now();
-  if (now - lastCur > 60 && ev.target === cv) { lastCur = now; send('cur', {by: me.uid, x: r1(p.x), y: r1(p.y), n: me.name, r: me.role}); }
+  if (now - lastCur > 100 && ev.target === cv && !(act && cur)) { lastCur = now; send('cur', {by: me.uid, x: r1(p.x), y: r1(p.y), n: me.name, r: me.role}); }
   if (!act) { if (['line', 'arrow', 'circ', 'rect', 'pt'].indexOf(tool) >= 0 && ev.target === cv) { snap(p); draw(); } return; }
   if (act.k === 'pan') { view.x = act.vx - (ev.clientX - act.sx) / view.z; view.y = act.vy - (ev.clientY - act.sy) / view.z; draw(); return; }
   if (act.k === 'draw' && cur) {
@@ -1494,13 +1603,13 @@ window.addEventListener('pointermove', function(ev){
     else if (cur.t === 'line') { var e2 = snap(p, cur.id); if (ev.shiftKey) { e2 = angleSnap({x: cur.x1, y: cur.y1}, p); snapMark = null; } cur.x2 = r1(e2.x); cur.y2 = r1(e2.y); }
     else if (cur.t === 'circ') { var e3 = snap(p, cur.id); cur.r = r1(Math.hypot(e3.x - cur.cx, e3.y - cur.cy)); }
     else if (cur.t === 'rect') { var e4 = snap(p, cur.id); cur.ww = r1(e4.x - cur.x); cur.hh = r1(ev.shiftKey ? Math.sign(e4.y - cur.y || 1) * Math.abs(cur.ww) : e4.y - cur.y); }
-    if (now - lastDraft > 50) { lastDraft = now; send('draft', {by: me.uid, el: cur}); }
+    if (now - lastDraft > 75) { lastDraft = now; send('draft', {by: me.uid, el: cur}); }
     draw(); return; }
   if (act.k === 'erase') { eraseAt(p); return; }
   if (act.k === 'laser') { laserAt(p); return; }
   if (act.k === 'move') { var dx = r1(p.x - act.p.x), dy = r1(p.y - act.p.y); if (Math.abs(dx) + Math.abs(dy) > 0) act.moved = true;
     var mv = move(act.orig, dx, dy); for (var i = 0; i < els.length; i++) if (els[i].id === mv.id) els[i] = mv;
-    if (now - lastDraft > 50) { lastDraft = now; send('op', {k: 'upd', els: [mv]}); } draw(); return; }
+    if (now - lastDraft > 75) { lastDraft = now; send('op', {k: 'upd', els: [mv]}); } draw(); return; }
   if (act.k === 'resize') { var o = act.orig, k = Math.max(.05, (p.x - o.x) / o.ww); var rs = clone(o); rs.ww = r1(o.ww * k); rs.hh = r1(o.hh * k);
     for (var j = 0; j < els.length; j++) if (els[j].id === rs.id) els[j] = rs; draw(); }
 });
@@ -1883,7 +1992,7 @@ $('bdZin').addEventListener('click', function(){ zoomBy(1.25); }); $('bdZout').a
 $('bdZ').addEventListener('click', function(){ zoomAt(1, cv.clientWidth / 2, cv.clientHeight / 2); }); $('bdFit').addEventListener('click', fit);
 $('bdBg').addEventListener('click', function(){ var prev = bg; commit({k: 'bg', bg: bg === 'grid' ? 'plain' : 'grid'}, {k: 'bg', bg: prev}); });
 $('bdFile').addEventListener('change', function(ev){ var f = ev.target.files[0]; ev.target.value = ''; addFile(f); });
-$('bdShow').addEventListener('click', function(){ send('view', {x: view.x, y: view.y, z: view.z}); toast(live ? 'Ученик теперь видит ту же часть доски' : 'Нет живой связи с учеником'); });
+$('bdShow').addEventListener('click', function(){ shareView(); toast('Отправляю ученику эту часть доски'); });
 $('bdClear').addEventListener('click', function(){ if (!els.length) return; if (!confirmBox('Очистить доску? Это можно отменить кнопкой «Отменить».')) return;
   var prev = clone(els); commit({k: 'clear'}, {k: 'set', els: prev}); });
 function confirmBox(t){ return window.confirm(t); }
@@ -2025,7 +2134,7 @@ function renderFigs(){
 function pad2(n){ return ('0' + n).slice(-2); }
 function slSrc(d, k){ return 'sl:' + d + '/' + pad2(k); }
 function showArea(x, y, w, h){ var cw = cv.clientWidth, chh = cv.clientHeight, z = Math.max(.15, Math.min(1.6, Math.min((cw - 60) / w, (chh - 60) / h)));
-  view = {x: x + w / 2 - cw / 2 / z, y: y + h / 2 - chh / 2 / z, z: z}; draw(); if (isT) send('view', {x: view.x, y: view.y, z: view.z}); }
+  view = {x: x + w / 2 - cw / 2 / z, y: y + h / 2 - chh / 2 / z, z: z}; draw(); if (isT) shareView(); }
 function addSlides(d, from, to){
   var W0 = 960, H0 = 540, gap = 60, c = centerWorld(), list = [];
   var x = Math.round(c.x - W0 / 2), y = Math.round(c.y - H0 / 2);
@@ -2133,23 +2242,23 @@ async function openBoard(id){
   if (ticket !== openTicket) return;
   if (!b) { showEmpty('<h2>Нет доступа к этой доске</h2><p class="muted">Доска открывается только учителю и ученику, для которого она создана.</p>'); return; }
   if (sync) sync.close(); pendingView = null;
+  startedAt = Date.now(); nextView = lastView = pulse = null; tries = 0; draftTimes = {};
   var bl = boards.find(function(x){ return x.id === b.id; }); board = {id: b.id, student_id: b.student_id, title: b.title, lesson_id: bl ? bl.lesson_id : null}; els = (b.data && b.data.els) || []; bg = (b.data && b.data.bg) || 'grid';
   pyBoard.reset(); lastSlide = null; nextBtn(); undoS = []; redoS = []; sel = null; drafts = {}; cursors = {}; $('bdCursors').innerHTML = ''; btns(); dirty = false; status();
   document.body.classList.add('board-open'); $('bdTitle').textContent = b.title; $('bdEmpty').hidden = true; $('bdBar').hidden = false; stage.hidden = false; $('bdShow').hidden = !isT;
   var u = new URL(location.href); u.searchParams.set('b', b.id); u.searchParams.delete('s'); history.replaceState(null, '', u);
   var boardSync;
   boardSync = window.EDU_BOARD_SYNC.create({boardId:b.id,userId:me.uid,initialData:b.data,initialRevision:b.data && b.data._revision,initialUpdatedAt:b.updated_at,
-    rpc:function(name,args,since){
-      var req = sb.rpc(name,args);
-      return name === 'edu_board_get' && since ? req.gt('updated_at',since) : req;
+    rpc:function(name,args,since,revision,ids,signal){
+      return boardRequest(boardSync,name,args,since,revision,ids,signal);
     }, storage:draftStorage(),clientId:syncClientId,
     onState:function(data){ if (sync === boardSync) syncView(data); },
     onStatus:function(s){ if (sync === boardSync) { saveStatus = s; status(); } },
-    onSaved:function(ids){ if (sync === boardSync) send('saved',{ids:ids}); }
+    onSaved:function(ids,revision){ if (sync === boardSync) send('saved',{ids:ids,revision:revision}); }
   });
   sync = boardSync; saveStatus = sync.dirty() ? 'pending' : 'saved'; sync.render(); status();
   layout(); if (els.length) fit(); else { view = {x: -40, y: -40, z: 1}; draw(); }
-  startPoll(); connect();
+  connect(); startPoll();
 }
 function whenTxt(t){ if (!t) return ''; var d = new Date(t), n = new Date(), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   var day = function(x){ return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, diff = Math.round((day(n) - day(d)) / 864e5);

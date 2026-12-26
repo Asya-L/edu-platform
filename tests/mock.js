@@ -130,6 +130,21 @@ module.exports = function(KEY, QUIZKEYS, BANK){
     const can = id => { const b = D.edu_boards.find(x => x.id === id); return !!b && (u.role === 'teacher' || (s && b.student_id === s.id)); };
     if (name === 'edu_my_boards') return R(s ? D.edu_boards.filter(b => b.student_id === s.id).sort((a, b) => a.created_at < b.created_at ? 1 : -1)
       .map(b => { const l = D.edu_lessons.find(x => x.id === b.lesson_id); return {id:b.id, title:b.title, lesson_id:b.lesson_id || null, lesson_date: l ? l.date : null, created_at:b.created_at, updated_at:b.updated_at}; }) : []);
+    if (name === 'edu_board_exchange') {
+      if (sessionStorage.getItem('mockLegacyBoard')) return Promise.resolve({error:{code:'PGRST202'}});
+      if (!can(args.p_board)) return Promise.resolve({error:{code:'42501'}});
+      if (args.p_batch) return rpc('edu_board_apply', args);
+      if (sessionStorage.getItem('mockPulseOffline')) return Promise.reject(Error('offline'));
+      const b=D.edu_boards.find(x=>x.id===args.p_board), key='mockPulse:'+b.id+':'+u.role;
+      const mine=get(key,{});
+      put(key,{at:Date.now(),visible:args.p_visible,view:args.p_view||mine.view});
+      const other=get('mockPulse:'+b.id+':'+(s?'teacher':'student'),{});
+      const active=Date.now()-other.at<(other.visible?15000:75000);
+      const out={peer:active?(other.visible?'active':'background'):'absent',
+        revision:b.revision||0,updated_at:b.updated_at,view:s && other.view};
+      if(out.revision!==args.p_revision||args.p_since!==b.updated_at) out.data=b.data;
+      return R(out);
+    }
     if (name === 'edu_board_get') {
       const b = D.edu_boards.find(x => x.id === args.p_board);
       const rows = b && can(b.id) ? [{id:b.id, student_id:b.student_id, title:b.title, data:Object.assign({}, b.data, {_revision:b.revision || 0}), updated_at:b.updated_at}] : [];

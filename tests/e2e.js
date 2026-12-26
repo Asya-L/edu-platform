@@ -461,7 +461,7 @@ const PUBLIC = ['index','homework','geometry','algebra','ege-math','ege-14','ege
   await pT.click('#bdUndo'); await pT.click('#bdUndo'); await pT.click('#bdUndo'); await pS.waitForTimeout(600);
   await pS.evaluate(() => localStorage.setItem('mockRtFails', '1')); await pS.reload(); await pS.waitForTimeout(800); const off = await pS.textContent('#bdPeer');
   await pS.waitForTimeout(2600); const on = await pS.textContent('#bdPeer');
-  rec('BD-17', off.includes('без живой связи') && on.includes('Учитель на доске'), off + ' → ' + on);
+  rec('BD-17', off.includes('Учитель на доске') && off.includes('резервная связь') && on.includes('Учитель на доске') && !on.includes('резервная связь'), off + ' → ' + on);
   // BD-21…27: шаблоны и формулы
   await pT.evaluate(() => { const v = window.__board.view(); v.x += 4000; v.y += 4000; });
   await pT.click('#bdTplBtn'); await pT.fill('#tcX0', '-4'); await pT.fill('#tcX1', '4'); await pT.fill('#tcY0', '-3'); await pT.fill('#tcY1', '3'); await pT.check('#tcN');

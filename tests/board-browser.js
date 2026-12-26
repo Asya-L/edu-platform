@@ -60,6 +60,54 @@ async function open(page,id='board-a') {
       await open(teacher);assert.equal((await objects(teacher)).length,2);
     });
     if(process.env.BASELINE_BOARD && !process.env.BOARD_SCENARIO) return;
+    await scenario('BOARD-UI-15 presence and Show survive loss of realtime, background and return',async({teacher,student})=>{
+      const waitPeer = (page,text)=>page.waitForFunction(t=>document.querySelector('#bdPeer').textContent.includes(t),text,{timeout:2300});
+      const hidden = value=>{
+        Object.defineProperty(document,'hidden',{configurable:true,value});
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      await waitPeer(teacher,'Ученик на доске');
+      await waitPeer(student,'Учитель на доске');
+      const started=Date.now();
+      await point(teacher);
+      await student.waitForFunction(()=>window.__board.els().length===1,undefined,{timeout:1500});
+      console.log('  Stroke without WebSocket: '+(Date.now()-started)+' ms');
+      await student.evaluate(hidden,true);
+      await waitPeer(teacher,'Вкладка ученика в фоне');
+      await point(teacher,360,260);
+      await flush(teacher);
+      await student.evaluate(hidden,false);
+      await student.waitForFunction(()=>window.__board.els().length===2,undefined,{timeout:1000});
+      await waitPeer(teacher,'Ученик на доске');
+      await teacher.evaluate(()=>{window.__board.view().x=313;});
+      await teacher.click('#bdShow');
+      await student.waitForFunction(()=>window.__board.view().x===313,undefined,{timeout:1500});
+      await student.evaluate(()=>{window.__board.view().x=75;});
+      await student.waitForTimeout(650);
+      assert.equal(await student.evaluate(()=>window.__board.view().x),75);
+      await student.evaluate(()=>{sessionStorage.setItem('mockPulseOffline','1');localStorage.removeItem('mockPulse:board-a:student');});
+      await waitPeer(teacher,'Ученик не подключён');
+      await student.evaluate(()=>{sessionStorage.removeItem('mockPulseOffline');window.dispatchEvent(new Event('online'));});
+      await waitPeer(teacher,'Ученик на доске');
+    });
+    await scenario('BOARD-UI-17 failed subscription reconnects without losing presence or edits',async({teacher,student})=>{
+      await teacher.evaluate(()=>localStorage.setItem('mockRtFails','1'));
+      await open(student);
+      await student.waitForFunction(()=>document.querySelector('#bdPeer').textContent.includes('Учитель на доске · резервная связь'),undefined,{timeout:1600});
+      await point(teacher);
+      await student.waitForFunction(()=>window.__board.els().length===1,undefined,{timeout:1500});
+      await student.waitForFunction(()=>document.querySelector('#bdPeer').textContent==='Учитель на доске',undefined,{timeout:4200});
+      await point(student,400,210);
+      await teacher.waitForFunction(()=>window.__board.els().length===2,undefined,{timeout:1500});
+      await flush(student);
+      assert.equal((await data(teacher)).edu_board_batches.length,2);
+    },true);
+    await scenario('BOARD-UI-16 older backend still saves and delivers edits',async({teacher,student})=>{
+      for(const page of [teacher,student]) await page.evaluate(()=>sessionStorage.setItem('mockLegacyBoard','1'));
+      await point(student);await flush(student);
+      await teacher.waitForFunction(()=>window.__board.els().length===1,undefined,{timeout:2000});
+      assert.equal((await data(teacher)).edu_board_batches.length,1);
+    });
     await scenario('BOARD-UI-14 Python drafts stay local and posted code can be run by the other participant',async({teacher,student})=>{
       const editor = '#bdPyPanel textarea';
       await teacher.click('#bdPython');
@@ -122,8 +170,12 @@ async function open(page,id='board-a') {
     });
     await scenario('BOARD-UI-06 clear and undo preserve a concurrent unseen object',async({teacher,student})=>{
       await point(teacher);await flush(teacher);await open(student);
+      // Make the second point genuinely unseen, even on a fast polling cycle.
+      await teacher.evaluate(()=>sessionStorage.setItem('mockPulseOffline','1'));
       await point(student,450,220);await flush(student);
+      assert.equal((await objects(teacher)).length,1);
       await teacher.click('#bdClear');await flush(teacher);
+      await teacher.evaluate(()=>sessionStorage.removeItem('mockPulseOffline'));
       assert.equal((await data(teacher)).edu_boards[0].data.els.length,1);
       await teacher.click('#bdUndo');await flush(teacher);
       assert.equal((await data(teacher)).edu_boards[0].data.els.length,2);

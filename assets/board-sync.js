@@ -23,8 +23,18 @@
   function create(options){
     var o = options, key = 'edu.board.pending:' + o.userId + ':' + o.boardId + ':' + (o.clientId || 'main');
     var base = clone(o.initialData || {els:[],bg:'grid'}), revision = Number(o.initialRevision || 0);
-    var updatedAt = o.initialUpdatedAt, refreshing = null, delay = o.delay == null ? 300 : o.delay;
+    var updatedAt = o.initialUpdatedAt, refreshing = null, delay = o.delay == null ? 160 : o.delay;
     var pending = [], batch = null, running = null, timer = null, closed = false, hints = new Map(), storageError = false;
+    var confirmed = new Set(), receivedAt = new Map(), reader = null;
+    function confirm(ids){
+      var changed = false;
+      (ids || []).forEach(function(id){
+        confirmed.add(id); receivedAt.delete(id);
+        if (hints.delete(id)) changed = true;
+      });
+      while (confirmed.size > 1000) confirmed.delete(confirmed.values().next().value);
+      return changed;
+    }
     try {
       var saved = o.storage && JSON.parse(o.storage.getItem(key) || 'null');
       if (saved && saved.version === 1 && Array.isArray(saved.pending)) {
@@ -48,32 +58,49 @@
       // Start the window at the first stroke so continuous writing cannot postpone saves.
       if (!closed && !running && timer === null && dirty()) timer = setTimeout(flush, ms);
     }
-    function hydrate(data, rev, stamp){
-      rev = Number(rev || 0);
-      if (rev < revision || (rev === revision && (!stamp || stamp === updatedAt))) return false;
-      revision = rev; updatedAt = stamp; base = clone(data); delete base._revision;
+    function hydrate(b){
+      var rev = Number(b.revision == null ? b.data && b.data._revision || 0 : b.revision);
+      var changed = confirm(b.confirmed);
+      if (rev < revision || (rev === revision && (!b.updated_at || b.updated_at === updatedAt))) return changed;
+      if (b.patch && b.patch.from <= revision) {
+        // Remove all touched IDs, then insert their final values at server positions.
+        // This is safe even if a concurrent response covered some of these revisions.
+        var touched = new Set(b.patch.ids);
+        var els = (base.els || []).filter(function(e){ return !touched.has(e.id); });
+        b.patch.items.forEach(function(pair){ els.splice(pair[0],0,pair[1]); });
+        base = {els:els,bg:b.patch.bg};
+      } else if (b.data) {
+        base = clone(b.data); delete base._revision;
+      } else throw new Error('Incomplete board changes');
+      revision = rev; updatedAt = b.updated_at;
       return true;
+    }
+    function request(name,args,ids){
+      var timeout, read = name === 'edu_board_get', controller = new AbortController();
+      if (read) reader = controller;
+      return Promise.race([
+        Promise.resolve().then(function(){ return o.rpc(name,args,updatedAt,revision,ids,controller.signal); }),
+        new Promise(function(resolve,reject){
+          timeout = setTimeout(function(){ controller.abort(); reject(new Error('Board request timeout')); },
+            read ? o.readTimeout || 4000 : o.timeout || 12000);
+        })
+      ]).finally(function(){ clearTimeout(timeout); if (reader === controller) reader = null; });
     }
     function refresh(){
       if (closed) return Promise.resolve(false);
       if (refreshing) return refreshing;
-      var since = updatedAt;
-      refreshing = Promise.resolve().then(function(){ return o.rpc('edu_board_get', {p_board:o.boardId}, since); })
+      refreshing = request('edu_board_get',{p_board:o.boardId})
         .then(function(r){
           if (closed || r.error || !Array.isArray(r.data)) return false;
-          var b = r.data[0];
-          if (!b) return !!since;
-          if (hydrate(b.data, b.data && b.data._revision, b.updated_at)) render();
-          return true;
+          var b = r.data[0], changed = b && hydrate(b);
+          // Old tabs may never send a save acknowledgement. A preview is not permanent.
+          receivedAt.forEach(function(at,id){
+            if (Date.now()-at > 20000) { receivedAt.delete(id); hints.delete(id); changed = true; }
+          });
+          if (changed) { render(); if (!dirty()) state(); }
+          return !!(b || updatedAt);
         }).catch(function(){ return false; }).finally(function(){ refreshing = null; });
       return refreshing;
-    }
-    function request(args){
-      var timeout;
-      return Promise.race([
-        Promise.resolve().then(function(){ return o.rpc('edu_board_apply', args); }),
-        new Promise(function(resolve,reject){ timeout = setTimeout(function(){ reject(new Error('Board save timeout')); }, o.timeout || 12000); })
-      ]).finally(function(){ clearTimeout(timeout); });
     }
     function flush(){
       clearTimeout(timer); timer = null;
@@ -85,15 +112,16 @@
       var rejected = false;
       running = (async function(){
         try {
-          var r = await request({p_board:o.boardId,p_batch:sent.id,p_ops:sent.items.map(function(p){ return p.op; })});
+          var ids = sent.items.map(function(p){ return p.id; });
+          var r = await request('edu_board_apply',{p_board:o.boardId,p_batch:sent.id,p_ops:sent.items.map(function(p){ return p.op; })},ids);
           if (r.error) {
             rejected = ['22023','42501','P0002','PGRST202'].indexOf(r.error.code) >= 0;
             throw new Error(r.error.message || 'Board save rejected');
           }
-          if (!r.data || !r.data.data) throw new Error('Board save rejected');
-          var ids = sent.items.map(function(p){ return p.id; });
+          if (!r.data || (!r.data.data && !r.data.patch && !(r.data.revision > 0 && r.data.revision <= revision))) throw new Error('Board save rejected');
+          hydrate(r.data);
           pending = pending.filter(function(p){ return ids.indexOf(p.id) < 0; }); batch = null;
-          hydrate(r.data.data, r.data.revision, r.data.updated_at); persist(); render(); state();
+          persist(); render(); state();
           if (!closed && o.onSaved) o.onSaved(ids, revision);
           return true;
         } catch(e){
@@ -113,15 +141,16 @@
       state(storageError ? 'storage-error' : 'pending'); schedule(delay);
       return item.id;
     }
-    function receive(op, id){ if (closed || !id) return; hints.set(id,clone(op)); render(); state(); }
-    async function ack(ids){
+    function receive(op, id){ if (closed || !id || confirmed.has(id)) return; receivedAt.set(id,Date.now()); hints.set(id,clone(op)); render(); state(); }
+    async function ack(ids, rev){
+      if (rev && rev <= revision) { if (confirm(ids)) { render(); state(); } return true; }
       // An in-flight poll may have started before the peer's save.
       if (refreshing) await refreshing;
       var ok = await refresh();
-      if (ok && (ids || []).filter(function(id){ return hints.delete(id); }).length) render();
+      if (ok && (!rev || revision >= rev) && confirm(ids)) render();
       state(); return ok;
     }
-    function close(){ closed = true; clearTimeout(timer); }
+    function close(){ closed = true; clearTimeout(timer); if (reader) reader.abort(); }
     render(); state(storageError ? 'storage-error' : null);
     if (dirty()) schedule(delay);
     return {enqueue:enqueue,flush:flush,refresh:refresh,receive:receive,ack:ack,close:close,dirty:dirty,view:view,render:render};

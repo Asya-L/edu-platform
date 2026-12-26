@@ -106,3 +106,32 @@ test('validation rejection keeps the draft and is not reported as a network outa
   a.enqueue(add('a'));assert.equal(await a.flush(),false);
   assert.equal(a.dirty(),true);assert.equal(states.at(-1),'rejected');
 });
+test('a stalled poll releases the reader and aborts its request',async t=>{
+  let reads=0, signal;
+  const a=session((name,args,since,revision,ids,s)=>{
+    if(!reads++){signal=s;return new Promise(()=>{});}
+    return {data:[{data:{els:[{id:'fresh'}],_revision:3}}]};
+  },{readTimeout:20});t.after(()=>a.close());
+  assert.equal(await a.refresh(),false);assert.equal(signal.aborted,true);
+  assert.equal(await a.refresh(),true);assert.equal(a.view().els[0].id,'fresh');
+});
+test('incremental revisions retain order and clear hints without a saved event',async t=>{
+  const a=session(async()=>({data:[{revision:4,updated_at:'new',
+    patch:{from:1,ids:['a','b','d'],items:[[0,{id:'b',x:3}],[2,{id:'d'}]],bg:'plain'},confirmed:['op']}]}),
+    {initialRevision:1,initialData:{els:[{id:'a'},{id:'b'},{id:'c'}]}});t.after(()=>a.close());
+  a.receive({k:'upd',els:[{id:'b',x:2}]},'op');
+  a.enqueue(add('local'));await a.refresh();
+  a.receive({k:'upd',els:[{id:'b',x:2}]},'op');
+  assert.deepEqual(a.view().els.map(e=>e.id),['b','c','d','local']);
+  assert.equal(a.view().els[0].x,3);assert.equal(a.view().bg,'plain');
+});
+test('when polling overtakes a save, the late acknowledgement cannot roll it back',async t=>{
+  const wait=deferred();
+  const a=session((n,args,since,rev,ids)=>n==='edu_board_apply'?wait.promise:{data:[{revision:2,
+    patch:{from:0,ids:['mine','theirs'],items:[[0,{id:'mine'}],[1,{id:'theirs'}]],bg:'grid'}}]});
+  t.after(()=>a.close());
+  a.enqueue(add('mine'));const save=a.flush();await a.refresh();
+  wait.resolve({data:{revision:1,patch:{from:0,ids:['mine'],items:[[0,{id:'mine'}]],bg:'grid'}}});
+  assert.equal(await save,true);assert.equal(a.dirty(),false);
+  assert.deepEqual(a.view().els.map(e=>e.id),['mine','theirs']);
+});
