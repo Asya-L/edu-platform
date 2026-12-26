@@ -305,6 +305,42 @@ function addG5AdvancedSolutions(block, solutions){
   });
   return true;
 }
+function completeAlimovIndex(root) {
+  var anchor = root.querySelector('a[href="a17.html"]');
+  if (!anchor) return;
+  var model = anchor.closest('.lesson-row');
+  if (!model) return;
+  var lessons = [
+  [
+    "18",
+    "Логарифмическая функция, её свойства и график",
+    "§ 18 · построение графика, область определения, монотонность и сдвиги · Глава IV"
+  ],
+  [
+    "19",
+    "Логарифмические уравнения",
+    "§ 19 · ОДЗ, объединение логарифмов, замена переменной и переменное основание · Глава IV"
+  ],
+  [
+    "20",
+    "Логарифмические неравенства",
+    "§ 20 · сравнение аргументов, пересечение с ОДЗ и проверка границ · Глава IV"
+  ]
+];
+  lessons.forEach(function(item) {
+    var number = item[0], row = model.cloneNode(true);
+    row.querySelector('.lesson-no').textContent = number;
+    row.querySelector('h3 a').textContent = item[1];
+    row.querySelector('p').textContent = item[2];
+    row.querySelectorAll('a[href]').forEach(function(link) {
+      link.setAttribute('href', link.getAttribute('href').replace('a17', 'a' + number));
+    });
+    root.querySelectorAll('[data-lesson-pack="a' + number + '"]').forEach(function(pack){ pack.remove(); });
+    var existing = root.querySelector('.lesson-row a[href="a' + number + '.html"]');
+    if (existing) existing.closest('.lesson-row').remove();
+    model.parentNode.appendChild(row);
+  });
+}
 async function classicAlimov18(original) {
   try {
     var response = await fetch('a18.html', {cache:'no-cache'});
@@ -406,14 +442,7 @@ async function route(){
     var html = name === 'g5' ? await addSectionPractice(p.html) : p.html;
     if (location.hash !== hash) return;
     document.title = p.title; view.innerHTML = html; cur = name;
-    if (name === 'algebra') {
-      var algebraIndex = view.querySelector('main') || view;
-      ['19', '20'].forEach(function(number) {
-        var title = number === '19' ? 'Логарифмические уравнения' : 'Логарифмические неравенства';
-        algebraIndex.insertAdjacentHTML('beforeend', '<div class="lesson-row"><div class="lesson-no">' + number +
-          '</div><h3><a href="a' + number + '.html">' + title + '</a></h3></div>');
-      });
-    }
+    if (name === 'algebra') completeAlimovIndex(view);
     if (name === 'a18') {
       var pager = view.querySelector('.pager');
       if (pager) pager.insertAdjacentHTML('beforeend', '<a href="a19.html">Логарифмические уравнения →</a>');
