@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ('index.html', 'journal.html', 'homework.html', 'progress.html')
+PAGES = ('index.html', 'journal.html', 'homework.html', 'progress.html', 'board.html', 't.html')
 
 
 def main():

@@ -9,6 +9,7 @@
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=cde2999d">
+<script src="assets/catalogs.js?v=40d047bf44d2"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -1838,6 +1839,20 @@ SLIDES.push({id:"infstart2-lab",g:"Информатика",t:"Лекция 2 · 
 SLIDES.push({id:"infstart3-lab",g:"Информатика",t:"Лекция 3 · Двоичные алгоритмы с условиями",n:13});
 SLIDES.push({id:"infstart4-lab",g:"Информатика",t:"Лекция 4 · Степени и цифры в записи числа",n:13});
 SLIDES.push({id:"infstart5-lab",g:"Информатика",t:"Лекция 5 · Python для проверки решений",n:13});
+// Generated lessons share their slide count and task IDs with the journal.
+Object.values(window.EDU_CATALOG?.lessonPacks || {}).forEach(function(pack){
+  var deck = {id: pack.id, g: pack.group, t: pack.title, n: pack.count};
+  var current = SLIDES.findIndex(function(d){ return d.id === pack.id; });
+  if (current < 0) SLIDES.push(deck);
+  else SLIDES[current] = deck;
+  var tasks = [pack.ws, 'quiz-' + pack.id + 'a', 'quiz-' + pack.id + 'b'];
+  tasks.forEach(function(id){
+    var title = window.EDU_CATALOG.worksheets[id] || window.EDU_CATALOG.quizzes[id];
+    var row = TBCAT.find(function(entry){ return entry[0] === id; });
+    if (row) row[1] = title;
+    else TBCAT.push([id, title, pack.group]);
+  });
+});
 var tk = {sel: '', res: [], wsRes: [], showSt: true, showKey: false, cache: {}, cur: null}, tbKeyP = null;
 function b64u(x){ var b = atob(x), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function tbKey(){

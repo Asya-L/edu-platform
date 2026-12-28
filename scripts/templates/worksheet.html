@@ -1,0 +1,23 @@
+$styles
+<main class="wrap narrow lesson-pack">
+  <h1>Рабочий лист</h1>
+  <h2>$title</h2>
+  $source
+  <div class="toolbar"><a class="pill" href="files/$sheet-student.pdf">Скачать PDF для печати</a></div>
+  <div id="wsBar" class="wsbar no-print" hidden$marker></div>
+  <div class="sheet">
+    <p>Имя: ____________________ Дата: ______________</p>
+    <h3>Перед началом</h3>
+    <p>Главная идея урока: <span class="blank"></span></p>
+    <p>Условия, которые важно проверить: <span class="blank"></span></p>
+    <p>Мой вопрос к учителю: <span class="blank"></span></p>
+    <h3>Самостоятельная работа</h3>
+    $tasks
+    <p>Что получилось уверенно? <span class="blank"></span></p>
+  </div>
+  $teacher
+  <div class="pager">
+    <a href="$lesson.html">← К уроку</a>
+    <a href="$slides.html">Слайды →</a>
+  </div>
+</main>

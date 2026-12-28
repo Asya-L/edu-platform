@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+@page{size:A4;margin:16mm}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:#28233a;font-size:12pt;line-height:1.45;margin:0}
+h1{font-size:20pt;line-height:1.15;margin:0 0 10pt}
+h2{font-size:15pt;margin:10pt 0}
+h3{font-size:13pt}
+p{margin:7pt 0}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.1}
+.fr>span:first-child{border-bottom:1px solid}
+.page{break-after:page}
+.page:last-child{break-after:auto}
+.task{margin:18pt 0;break-inside:avoid}
+.space{height:168pt;background:repeating-linear-gradient(white,white 23pt,#c5c6cf 23pt,#c5c6cf 24pt)}
+.source{font-size:9pt;color:#666}
+svg{max-width:100%;max-height:180pt}
+.vec{font-weight:800}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #bbb;padding:5pt}
+</style>
+<body>$pages</body>
+</html>

@@ -9,6 +9,7 @@
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=cde2999d">
+<script src="assets/catalogs.js?v=40d047bf44d2"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -17,6 +18,7 @@
 </div></header>
 
 <div id="tview"><section class="hero"><div class="wrap narrow"><h1>Открываю…</h1></div></section></div>
+<script src="assets/worksheet.js"></script>
 <script>
 (function(){
 var K = window.KABINET, cache = {}, keys = {}, cur = null;
@@ -194,6 +196,25 @@ async function open(path, version, secret){
   return crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, k, buf.slice(12));
 }
 function fail(t){ view.innerHTML = '<section class="hero"><div class="wrap narrow"><h1>Нет доступа</h1><p class="lede">'+t+'</p></div></section>'; document.documentElement.classList.remove('auth-wait'); }
+// Extend old encrypted indexes in memory without replacing any protected files.
+function attachLessonLinks(name){
+  Object.values(window.EDU_CATALOG?.lessonPacks || {}).forEach(function(pack){
+    var target = pack.id + '.html';
+    if (name === pack.course) {
+      var main = view.querySelector('main') || view;
+      if (!main.querySelector('a[href="' + target + '"]')) main.insertAdjacentHTML('beforeend', pack.row);
+    }
+    if (name === pack.previous) {
+      var pager = view.querySelector('.pager');
+      if (pager && !pager.querySelector('a[href="' + target + '"]')) {
+        var link = document.createElement('a');
+        link.href = target;
+        link.textContent = pack.title + ' →';
+        pager.appendChild(link);
+      }
+    }
+  });
+}
 function wire(name){
   view.querySelectorAll('a[href]').forEach(function(a){
     var h = a.getAttribute('href');
@@ -207,6 +228,9 @@ function wire(name){
       .catch(function(){ if (w) w.close(); alertBox('Файл не открылся. Обновите страницу и попробуйте ещё раз.'); }); }); }
   });
   view.querySelectorAll('script').forEach(function(s){ var n = document.createElement('script'); n.textContent = s.textContent; s.replaceWith(n); });
+  // Older encrypted packs have their own inline client. New packs provide just the markup.
+  var bar = view.querySelector('#wsBar[data-worksheet]');
+  if (bar && bar.dataset.worksheet === name) K.mountWorksheet(name, bar);
 }
 function alertBox(t){ var d = document.createElement('div'); d.className = 'warn'; d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50;margin:0';
   d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 4000); }
@@ -445,6 +469,7 @@ async function route(){
         infCards(true) + '</div></section><section><h2>Разборы отдельных заданий</h2><div class="cards">' +
         infCards(false) + '</div></section>');
     }
+    attachLessonLinks(name);
     wire(name);
     K.renderNav(window.__kstate, name); window.scrollTo(0, 0);
   }

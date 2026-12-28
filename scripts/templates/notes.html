@@ -1,0 +1,30 @@
+<main class="wrap narrow lesson-pack">
+  <div class="kicker">$kicker</div>
+  <h1>$title</h1>
+  $source
+  <p>Урок на $duration минут.</p>
+  <div class="goal"><b>После урока получится:</b><ul>$goals</ul></div>
+  <p><b>Вспомнить перед началом:</b> $prerequisites.</p>
+  <nav class="lesson-links">
+    <a class="pill" href="$slides.html">Слайды</a>
+    <a class="pill" href="$sheet.html">Рабочий лист</a>
+    <a class="pill" href="quiz-${lesson}a.html">Тест в классе</a>
+    <a class="pill" href="quiz-${lesson}b.html">Тест домой</a>
+  </nav>
+  <section id="theory"><h2>Теория</h2>$theory</section>
+  <section id="examples"><h2>Разбор примеров</h2>$examples</section>
+  <section id="practice"><h2>Задачи урока</h2>$practice</section>
+  <section id="quiz">
+    <h2>Тест к уроку</h2>
+    <p>После самостоятельной попытки вы увидите результат и правильные ответы.</p>
+    <a class="btn" href="quiz-${lesson}a.html">Начать самопроверку →</a>
+  </section>
+  <section id="homework">
+    <h2>Домашнее задание</h2>
+    <p class="goal">Решите $task_range письменно. Обоснуйте каждый ответ.</p>
+    $homework
+    <p><a href="quiz-${lesson}b.html">Самопроверка к домашнему заданию →</a></p>
+  </section>
+  $teacher
+  <div class="pager">$previous<a href="$index_page">Все уроки →</a></div>
+</main>

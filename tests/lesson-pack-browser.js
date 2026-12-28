@@ -86,13 +86,15 @@ async function checkTeacherPdfs(browser){
   await p.evaluate(()=>{localStorage.setItem('mockSession',JSON.stringify({user:{id:'u2',email:'kid@test.local'}}));localStorage.setItem('mockdb',JSON.stringify({edu_profiles:[{user_id:'u1',email:'teacher@test.local',role:'teacher'},{user_id:'u2',email:'kid@test.local',role:'student'}],edu_students:[{id:'s1',user_id:'u2',name:'Тестовый ученик'}],edu_lessons:[],edu_progress:[]}));});
   for(const id of ids){
    const suffix=/^g\d+$/.test(id)?id.slice(1):id,slide='s'+suffix,ws='ws'+suffix;
-   await p.goto(SITE+id+'.html');await p.waitForSelector('#homework .task-no');
-   assert.equal(await p.locator('#homework .task-no').count(),6);assert.equal(await p.locator('#practice .practice-task').count(),6);
+   const classic=id==='a18', slideCount=classic?20:10;
+   await p.goto(SITE+id+'.html');await p.waitForSelector('#homework');
+   assert.equal(await p.locator(classic?'#homework ~ .task .task-no':'#homework .task-no').count(),6);
+   assert.equal(await p.locator(classic?'#practice ~ .task:not(#test ~ .task) .task-no':'#practice .practice-task').count(),classic?8:6);
    assert.equal(await p.locator('[data-teacher-check]').count(),0);
    await p.setViewportSize({width:390,height:844});
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,id+' mobile overflow');await p.setViewportSize({width:1280,height:900});
-   await p.goto(SITE+slide+'.html');await p.waitForSelector('.slide.on');assert.equal(await p.textContent('#cnt'),'1 / 10');await p.click('#next');assert.equal(await p.textContent('#cnt'),'2 / 10');
-   const png=await ctx.request.get(SITE+'assets/slides/'+id+'/01.png');assert.equal(png.status(),200);
+   await p.goto(SITE+slide+'.html');await p.waitForSelector('.slide.on');assert.equal(await p.textContent('#cnt'),'1 / '+slideCount);await p.click('#next');assert.equal(await p.textContent('#cnt'),'2 / '+slideCount);
+   const image=await ctx.request.get(SITE+'assets/slides/'+(classic?'a18book/01.jpg':id+'/01.png'));assert.equal(image.status(),200);
    const pdf=await ctx.request.get(SITE+'files/'+ws+'-student.pdf');assert.equal(pdf.status(),200);assert((await pdf.body()).subarray(0,5).equals(Buffer.from('%PDF-')));
    await p.goto(SITE+ws+'.html');await p.waitForSelector('.wsf');await p.locator('textarea.wsf').first().fill('Проверяем сохранение рассуждений');await p.locator('#wsBar button.go').click();
    await p.waitForFunction(()=>document.querySelector('#wsSt').textContent.includes('Нажми «Сдать» ещё раз'));
@@ -108,7 +110,7 @@ async function checkTeacherPdfs(browser){
     assert.match(await p.textContent('#qzScore'),/6 из 6/);
    }
   }
-  console.log('PASS LESSON-UI-01: 4 lessons, 40 slides, 4 printable worksheets and 8 self-checks work for a pupil');
+  console.log('PASS LESSON-UI-01: 4 lessons, 50 slides, 4 printable worksheets and 8 self-checks work for a pupil');
   const pupilAnswerRequests=[];
   p.on('request',req=>{if(/\/t\/g5-(section-solutions|advanced-notes)\.bin$/.test(new URL(req.url()).pathname))pupilAnswerRequests.push(req.url());});
   await p.setViewportSize({width:390,height:844});
