@@ -38,6 +38,20 @@ body.board-page{overscroll-behavior:none}
 .bd-peer{display:inline-flex;align-items:center;gap:6px} .bd-peer i{width:9px;height:9px;border-radius:50%;background:#C9C3D6;display:inline-block}
 .bd-peer.background i{background:#B66B17} .bd-peer.background{color:var(--peach-d)}
 .bd-peer.active i{background:#2E9E6A;box-shadow:0 0 0 3px rgba(46,158,106,.2)} .bd-peer.active{color:var(--mint-d)}
+.bd-student-view{display:flex;align-items:center;gap:4px}
+.bd-student-view .bd-t{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:7px 9px;font-size:13px;color:#5239A5}
+.bd-student-view .bd-t:disabled{opacity:.55;cursor:default}
+.bd-student-view .bd-t:not(:disabled):hover{box-shadow:inset 0 0 0 1.5px currentColor}
+.bd-student-view svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#bdFollowStudent{min-width:116px}
+#bdFollowStudent[aria-pressed=true]{color:white;background:var(--ink)}
+#bdFollowStudent[aria-pressed=true] .attach,#bdFollowStudent[aria-pressed=false] .detach{display:none}
+.bd-peer i{flex-shrink:0}
+@media(min-width:621px){
+  .bd-right:has(.bd-student-view:not([hidden])){gap:7px}
+  .bd-right:has(.bd-student-view:not([hidden])) .bd-peer{width:142px;line-height:1.2}
+}
+@media(max-width:620px){.bd-right{flex-wrap:wrap;gap:5px;width:100%}.bd-student-view{order:1}.bd-right #bdSave{margin-left:auto}}
 .bd-stage{position:relative;overflow:hidden;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 .bd-stage canvas{display:block}
 .bd-stage[data-tool=pen],.bd-stage[data-tool=line],.bd-stage[data-tool=arrow],.bd-stage[data-tool=circ],.bd-stage[data-tool=rect],.bd-stage[data-tool=pt]{cursor:crosshair}
@@ -134,7 +148,20 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
       <button type="button" class="bd-b" id="bdExport" title="Скачать картинкой" aria-label="Скачать картинкой"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10m-4-4l4 4 4-4M4 15v2h12v-2"/></svg></button>
       <button type="button" class="bd-b" id="bdClear" title="Очистить доску" aria-label="Очистить доску"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M5.5 6l1 11h7l1-11"/></svg></button>
     </div>
-    <div class="bd-right"><span class="bd-peer" id="bdPeer" role="status"><i></i><span></span></span><span id="bdSave"></span></div>
+    <div class="bd-right">
+      <span class="bd-peer" id="bdPeer" role="status"><i></i><span></span></span>
+      <div class="bd-student-view" id="bdStudentView" role="group" aria-label="Область ученика" hidden>
+        <button type="button" class="bd-t" id="bdFindStudent" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/><circle cx="10" cy="10" r="1"/></svg>
+          Найти ученика
+        </button>
+        <button type="button" class="bd-t" id="bdFollowStudent" aria-pressed="false" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="attach" d="M8 6l2-2a4.24 4.24 0 0 1 6 6l-2 2m-2 2-2 2a4.24 4.24 0 0 1-6-6l2-2m1 5 6-6"/><path class="detach" d="M5 5l10 10M5 15 15 5"/></svg>
+          <span>Следовать</span>
+        </button>
+      </div>
+      <span id="bdSave"></span>
+    </div>
   </div>
   <div class="bd-stage" id="bdStage" hidden>
     <canvas id="bdCanvas"></canvas>
@@ -190,6 +217,7 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 </div>
 <script src="assets/inf-lab/python.js?v=board1"></script>
 <script src="assets/inf-lab/board.js?v=5lessons"></script>
+<script src="assets/board-follow.js?v=1"></script>
 <script>
 (function(){
 var FIGS = [{"g": "Заготовки для построений", "items": [{"f": "ws_cube.png", "c": "Куб"}, {"f": "ws_tet.png", "c": "Тетраэдр"}, {"f": "ws_tet_mid.png", "c": "Тетраэдр с серединами рёбер"}]}, {"g": "Урок 1 · Аксиомы стереометрии", "items": [{"f": "ris05a_pryamaya_v_ploskosti.png", "c": "Прямая a лежит в плоскости α"}, {"f": "ris05b_peresekayut.png", "c": "Прямая a пересекает плоскость в точке M"}, {"f": "ris05v_dve_ploskosti.png", "c": "Две плоскости пересекаются по прямой"}, {"f": "ax_a1.png", "c": "Аксиома А1: три точки задают плоскость, и единственную"}, {"f": "ris08_zadacha1.png", "c": "Рис. 8 (с. 7) — тетраэдр DABC: E на AB, P на DE, M на DB, K на DC"}, {"f": "ris09_zadacha2.png", "c": "Рис. 9 (с. 8) — параллелепипед; K на DD₁, M на CC₁, прямая KM лежит в грани DCC₁"}]}, {"g": "Урок 2 · Параллельность прямых, прямой и плоскости", "items": [{"f": "ris05a_pryamaya_v_ploskosti.png", "c": "а) прямая лежит в плоскости"}, {"f": "ris05b_peresekayut.png", "c": "б) пересекаются в одной точке"}, {"f": "ris15_priznak_par_pr_pl.png", "c": "в) не имеют общих точек — параллельны"}, {"f": "ris17_zadacha17.png", "c": "Рис. 17: M, N, Q, P — середины DB, DC, AC, AB"}]}, {"g": "Урок 3 · Скрещивающиеся прямые. Угол между прямыми", "items": [{"f": "ris19_estakada.png", "c": "Рис. 19: дорога по эстакаде и дорога под ней — модель скрещивающихся прямых"}, {"f": "ris21_tri_sluchaya.png", "c": "Три случая: пересекаются · параллельны · скрещиваются"}, {"f": "ris20_priznak_skresh.png", "c": "Рис. 20: AB ⊂ α, прямая CD пересекает α в точке C ∉ AB"}, {"f": "ris22_ploskost_cherez_skresh.png", "c": "Рис. 22: плоскость α через AB, параллельная CD"}, {"f": "ris24_sonapravlennye.png", "c": "Рис. 24: сонаправленные и несонаправленные лучи"}, {"f": "ris27_ugol_skresh.png", "c": "Рис. 27: перенос обеих прямых в одну точку"}, {"f": "ris27b_ugol_kluch.png", "c": "Ключевой приём: перенос прямой параллельно самой себе"}]}, {"g": "Урок 4 · Параллельность плоскостей", "items": [{"f": "ris28a_peresek.png", "c": "а) плоскости пересекаются по прямой"}, {"f": "ris28b_parallelny.png", "c": "б) плоскости параллельны"}, {"f": "ris29_priznak_par_ploskostey.png", "c": "Рис. 29: a ∥ a₁, b ∥ b₁, прямые a и b пересекаются в M"}, {"f": "ris30_svoystvo1.png", "c": "Рис. 30: плоскость γ режет α ∥ β по прямым a и b"}, {"f": "ris31_svoystvo2.png", "c": "Рис. 31: AB ∥ CD, обе плоскости параллельны ⟹ AB = CD"}]}, {"g": "Урок 5 · Тетраэдр, параллелепипед и сечения", "items": [{"f": "ris34_tetraedr.png", "c": "Рис. 34: тетраэдр DABC"}, {"f": "ris35_tetraedr_lkef.png", "c": "Рис. 35: тетраэдр LKEF, другой ракурс"}, {"f": "ris36a_param_postroenie.png", "c": "Рис. 36, а: как получается параллелепипед"}, {"f": "ris36b_parallelepiped.png", "c": "Рис. 36, б: стандартное изображение и диагонали"}, {"f": "ris37a_grani.png", "c": "Рис. 37, а"}, {"f": "ris37b_diagonali.png", "c": "Рис. 37, б: точка O — общая середина диагоналей"}, {"f": "ris38_secheniya_tetraedra.png", "c": "Рис. 38: сечения тетраэдра — треугольник и четырёхугольник"}, {"f": "ris39a_treugolnik.png", "c": "Рис. 39, а: треугольник и четырёхугольник"}, {"f": "ris39b_pyatiugolnik.png", "c": "Рис. 39, б: пятиугольник"}, {"f": "ris39v_shestiugolnik.png", "c": "Рис. 39, в: шестиугольник"}, {"f": "ris40a_zadacha1.png", "c": "а) условие"}, {"f": "ris40b_zadacha1.png", "c": "б) NP и BC пересекаются в E"}, {"f": "ris40v_zadacha1.png", "c": "в) случай NP ∥ BC"}, {"f": "ris41a_zadacha2.png", "c": "а) условие"}, {"f": "ris41b_zadacha2.png", "c": "б) сечение PQR"}]}], SLIDES = [
@@ -896,6 +924,11 @@ function draftStorage(){ try { return localStorage; } catch(e) { return {getItem
 var tries = 0, retryT = null, imgs = {}, toSign = {}, signT = null, spaceDown = false, editing = null, lastCur = 0, lastDraft = 0;
 function $(id){ return document.getElementById(id); }
 var cv = $('bdCanvas'), cx = cv.getContext('2d'), stage = $('bdStage'), dpr = 1;
+var studentView = window.createBoardFollow({
+  canvas:cv, camera:function(){ return view; }, move:function(next){ view = next; draw(); },
+  busy:function(){ return act || editing || mathEd || linkEd || stage.hidden; },
+  toast:toast, send:send, bounds:bbox
+});
 var pyBoard = window.createPythonBoard({
   closePops:closePops, toast:toast, find:find, stage:stage,
   post:function(source, code, result){
@@ -1209,7 +1242,7 @@ function layout(){
   var top = stage.getBoundingClientRect().top; var h = Math.max(340, innerHeight - Math.max(0, top));
   stage.style.height = h + 'px'; dpr = window.devicePixelRatio || 1;
   cv.width = Math.round(stage.clientWidth * dpr); cv.height = Math.round(h * dpr);
-  cv.style.width = stage.clientWidth + 'px'; cv.style.height = h + 'px'; draw();
+  cv.style.width = stage.clientWidth + 'px'; cv.style.height = h + 'px'; studentView.resize(); draw();
 }
 var queued = false; function draw(){ if (!queued) { queued = true; requestAnimationFrame(render); } }
 function W(){ return cv.width / dpr / view.z; } function H(){ return cv.height / dpr / view.z; }
@@ -1222,6 +1255,7 @@ function render(){
   if (cur) drawEl(cx, cur);
   drawSel(); drawSnap(); drawLasers(); placeCursors(); placeLinks(); pyBoard.place(els, view);
   $('bdZ').textContent = Math.round(view.z * 100) + '%';
+  studentView.publish();
   if (lasers.length) draw();
 }
 function drawBg(c, x0, y0, w, h, z){
@@ -1389,6 +1423,7 @@ function status(){
 }
 function syncView(data){
   if (act || editing || mathEd || linkEd) { pendingView = data; return; }
+  studentView.changes(els, data.els || []);
   pendingView = null; els = data.els || []; bg = data.bg || 'grid';
   Object.keys(drafts).forEach(function(k){ if (drafts[k] && find(drafts[k].id)) delete drafts[k]; });
   if (sel && !find(sel)) sel = null; draw();
@@ -1426,6 +1461,7 @@ function showTeacherView(p){
   view = {x:p.x,y:p.y,z:p.z}; draw(); toast('Учитель показал свою часть доски');
 }
 function shareView(){
+  studentView.stop();
   nextView = {x:view.x,y:view.y,z:view.z,token:crypto.randomUUID()};
   send('view',nextView); refreshNow();
 }
@@ -1456,6 +1492,9 @@ async function connect(){
     listen('cur',function(p){ cursors[p.by] = {x:p.x,y:p.y,n:p.n,r:p.r,t:Date.now()}; placeCursors(); });
     listen('laser',function(m){ m.pts.forEach(function(p){ lasers.push({x:p[0],y:p[1],t:Date.now(),by:m.by}); }); draw(); });
     listen('view',showTeacherView);
+    listen('pupil-area',function(p){
+      if (isT && live) studentView.receive(p, my.presenceState()[linkedPupil] || []);
+    });
     listen('hello',function(){ sync.refresh(); });
     listen('saved',function(p){ sync.ack(p.ids,p.revision); });
     my.on('presence',{event:'sync'},peers).subscribe(function(st){
@@ -1482,6 +1521,7 @@ function peers(){
     absent:who+' не подключён',unknown:pulse || Date.now()-startedAt > 9500 ? 'Связь прервана' : 'Проверяю подключение…'};
   var backup = !live || (state === 'active' && !(remote && remote.length));
   var label = labels[state] + (backup && state !== 'unknown' ? ' · резервная связь' : '');
+  studentView.presence(state, isT ? (ps && ps[linkedPupil] || []) : (remote || []));
   if (label !== e.textContent) {
     e.className = 'bd-peer ' + state; e.querySelector('span').textContent = label;
     e.title = backup && fresh ? 'Изменения приходят через резервное соединение' : '';
@@ -1572,6 +1612,7 @@ function nextLetter(){ var used = {}; els.forEach(function(e){ if (e.t === 'pt' 
 /* ── мышь ── */
 function pt2(p){ return {x: r1(p.x), y: r1(p.y)}; }
 cv.addEventListener('pointerdown', function(ev){
+  studentView.stop();
   if (!board) return; closePops(); if (editing) { commitText(); return; } if (mathEd) { commitMath(); return; } if (linkEd) { commitLinkEd(); if (linkEd) closeLinkEd(); return; }
   var p = W2(ev); cv.setPointerCapture(ev.pointerId);
   if (ev.button === 1 || spaceDown || tool === 'hand') { act = {k: 'pan', sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y, p: p}; stage.classList.add('panning'); return; }
@@ -1633,12 +1674,13 @@ cv.addEventListener('dblclick', function(ev){ var pw = W2(ev), h = topHit(pw, tr
     for (var gi = els.length - 1; gi >= 0; gi--) if (els[gi].t === 'tpl' && els[gi].kind === 'coord' && hit(els[gi], pw)) { openGraphEd(els[gi]); return; }
     if (!h) return; } if (h.t === 'text') openText(h); else if (h.t === 'pt') openText(h, null, true); else if (h.t === 'math') openMath(h); else if (h.t === 'link') openLinkEd(h); });
 stage.addEventListener('wheel', function(ev){
+  studentView.stop();
   ev.preventDefault(); if (ev.ctrlKey || ev.metaKey) { var r = cv.getBoundingClientRect(); zoomAt(view.z * Math.exp(-ev.deltaY * .0025), ev.clientX - r.left, ev.clientY - r.top); }
   else { view.x += (ev.shiftKey ? ev.deltaY : ev.deltaX) / view.z; view.y += (ev.shiftKey ? 0 : ev.deltaY) / view.z; draw(); }
 }, {passive: false});
-function zoomAt(z, sx, sy){ z = Math.max(.15, Math.min(5, z)); var wx = view.x + sx / view.z, wy = view.y + sy / view.z; view.z = z; view.x = wx - sx / z; view.y = wy - sy / z; draw(); }
+function zoomAt(z, sx, sy){ studentView.stop(); z = Math.max(.15, Math.min(5, z)); var wx = view.x + sx / view.z, wy = view.y + sy / view.z; view.z = z; view.x = wx - sx / z; view.y = wy - sy / z; draw(); }
 function zoomBy(f){ zoomAt(view.z * f, cv.clientWidth / 2, cv.clientHeight / 2); }
-function fit(){ if (!els.length) { view = {x: -40, y: -40, z: 1}; draw(); return; } var b = [1e9, 1e9, -1e9, -1e9];
+function fit(){ studentView.stop(); if (!els.length) { view = {x: -40, y: -40, z: 1}; draw(); return; } var b = [1e9, 1e9, -1e9, -1e9];
   els.forEach(function(e){ var q = bbox(e); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); });
   var cw = cv.clientWidth, chh = cv.clientHeight, z = Math.max(.15, Math.min(1.6, Math.min((cw - 80) / (b[2] - b[0] || 1), (chh - 80) / (b[3] - b[1] || 1))));
   view.z = z; view.x = (b[0] + b[2]) / 2 - cw / 2 / z; view.y = (b[1] + b[3]) / 2 - chh / 2 / z; draw(); }
@@ -2024,7 +2066,7 @@ window.addEventListener('keydown', function(ev){
   if (mod) return;
   if (k === ' ') { spaceDown = true; stage.classList.add('pan'); ev.preventDefault(); return; }
   if ((k === 'delete' || k === 'backspace') && sel) { var e = find(sel); if (e) commit({k: 'del', ids: [e.id]}, {k: 'add', els: [clone(e)]}); sel = null; ev.preventDefault(); return; }
-  if (k === 'escape') { sel = null; closePops(); draw(); return; }
+  if (k === 'escape') { studentView.stop(); sel = null; closePops(); draw(); return; }
   var map = {v: 'select', h: 'hand', p: 'pen', l: 'line', a: 'arrow', c: 'circ', r: 'rect', o: 'pt', t: 'text', m: 'math', e: 'eraser', k: 'laser'};
   if (k === 'n' && lastSlide) { $('bdSlNext').click(); return; }
   if (map[k]) { setTool(map[k]); return; } if (k === 'd') setDash(!dashed); if (k === 'f') fit(); if (k === 'g') $('bdBg').click();
@@ -2250,6 +2292,7 @@ function dayKey(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).sl
 function todayLesson(){ var t = dayKey(new Date()); return lessons.find(function(x){ return x.date === t; }) || null; }
 function TOPIC_NAME(k){ if (!k) return ''; var m = /^m([ga])(\d+)$/.exec(k); if (m) return (m[1] === 'g' ? 'Геометрия' : 'Алгебра') + ' (Мерзляк) · ' + (m[1] === 'g' && +m[2] > 30 ? 'итоги главы ' + (m[2] - 30) : '§ ' + m[2]); m = /^([ga])(\d+)$/.exec(k); if (m) return (m[1] === 'g' ? 'Геометрия' : 'Алгебра') + ' · урок ' + m[2]; m = /^el(\d+)$/.exec(k); if (m) return 'ЕГЭ · лекция ' + m[1]; m = /^e(\d+)$/.exec(k); return m ? 'ЕГЭ № ' + m[1] : k; }
 async function loadMine(){ var r = await sb.rpc('edu_my_boards'); boards = r.data || []; return boards; }
+var linkedPupil, pupilSession = false;
 async function openBoard(id){
   var ticket = ++openTicket;
   if (sync && sync.dirty()) await sync.flush();
@@ -2259,6 +2302,8 @@ async function openBoard(id){
   if (sync) sync.close(); pendingView = null;
   startedAt = Date.now(); nextView = lastView = pulse = null; tries = 0; draftTimes = {};
   var bl = boards.find(function(x){ return x.id === b.id; }); board = {id: b.id, student_id: b.student_id, title: b.title, lesson_id: bl ? bl.lesson_id : null}; els = (b.data && b.data.els) || []; bg = (b.data && b.data.bg) || 'grid';
+  linkedPupil = students.find(function(student){ return student.id === b.student_id; })?.user_id;
+  studentView.reset({teacher:isT, pupil:pupilSession, pupilId:linkedPupil, tab:tabId});
   pyBoard.reset(); lastSlide = null; nextBtn(); undoS = []; redoS = []; sel = null; drafts = {}; cursors = {}; $('bdCursors').innerHTML = ''; btns(); dirty = false; status();
   document.body.classList.add('board-open'); $('bdTitle').textContent = b.title; $('bdEmpty').hidden = true; $('bdBar').hidden = false; stage.hidden = false; $('bdShow').hidden = !isT;
   var u = new URL(location.href); u.searchParams.set('b', b.id); u.searchParams.delete('s'); history.replaceState(null, '', u);
@@ -2289,7 +2334,7 @@ function chooser(list){
   var first = document.querySelector('#bdChoose [data-b]'); if (first) first.focus();
   $('bdOwn').onclick = async function(){ var r2 = await sb.rpc('edu_board_new', {p_title: 'Черновик ' + fmtD(new Date())}); if (!r2.error) { await loadMine(); openBoard(r2.data); } else toast('Не получилось создать доску'); };
 }
-function showEmpty(h){ document.body.classList.remove('board-open'); $('bdEmpty').innerHTML = h; $('bdEmpty').hidden = false; $('bdBar').hidden = true; stage.hidden = true; }
+function showEmpty(h){ studentView.reset(); document.body.classList.remove('board-open'); $('bdEmpty').innerHTML = h; $('bdEmpty').hidden = false; $('bdBar').hidden = true; stage.hidden = true; }
 async function checkNew(){
   if (isT) return; if (!board) { if (!$('bdChoose')) return; var l2 = await loadMine(); if (l2.map(function(x){ return x.id; }).join() !== chooser.shown) chooser(l2); return; }
   var list = await loadMine(); var nb = list[0];
@@ -2305,11 +2350,12 @@ window.__board = {flush:save,pending:function(){ return !!(sync && sync.dirty())
 K.state.then(async function(st){
   if (!st || !st.session || !K.sb) return; sb = K.sb; document.body.classList.add('board-page');
   me.uid = st.session.user.id; isT = st.role === 'teacher' && !st.asStudent; me.role = isT ? 'teacher' : 'student'; me.name = isT ? 'Учитель' : 'Ученик';
+  pupilSession = st.role === 'student' && !st.asStudent;
   $('bdTaskBtn').hidden = !isT;
   setTool('pen'); document.querySelector('[data-color]').classList.add('on'); document.querySelector('[data-w="2"]').classList.add('on');
   var q = new URLSearchParams(location.search), b = q.get('b'), s = q.get('s');
   if (isT) {
-    var r = await sb.from('edu_students').select('id,name').order('created_at'); students = r.data || [];
+    var r = await sb.from('edu_students').select('id,name,user_id').order('created_at'); students = r.data || [];
     if (b) { await openBoard(b); if (board) forStudentList(board.student_id); }
     else if (s) await forStudent(s, true);
     else if (!students.length) showEmpty('<h2>Сначала добавьте ученика</h2><p class="muted">Доска создаётся для ученика из журнала.</p><p><a class="btn" href="journal.html">Открыть журнал →</a></p>');
