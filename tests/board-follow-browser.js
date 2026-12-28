@@ -122,10 +122,12 @@ async function run(browser) {
   await teacher.waitForSelector('#bdPeer.absent');
   assert.equal(await pressed(),'false');
   assert(await find.isDisabled());
-  const other = await camera(teacher);
+  // Connection labels can reflow on a narrow device. The board origin and
+  // zoom must be independent of camera messages from the previous board.
+  const other = await teacher.evaluate(()=>window.__board.view());
   await scroll(pupil,885,-800);
   await teacher.waitForTimeout(220);
-  assert.deepEqual(await camera(teacher),other);
+  assert.deepEqual(await teacher.evaluate(()=>window.__board.view()),other);
   console.log('PASS board find, follow, zoom, mobile, detach, visibility and isolated boards');
 
   await teacher.evaluate(()=>{localStorage.mockNoRealtime='true';});
