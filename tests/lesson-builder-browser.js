@@ -11,12 +11,19 @@ const mock = require('./mock.js');
 const root = path.resolve(__dirname, '..');
 const base = process.env.SITE;
 
+// Build the next unpublished topic. Reusing an existing lesson would test
+// the key and navigation of its published edition instead of a new pack.
+const previous = Math.max(...Object.keys(require('../assets/catalogs.js').topics)
+  .filter(id=>/^g\d+$/.test(id)).map(id=>Number(id.slice(1))));
+const number = previous + 1, id = 'g'+number, ws = 'ws'+number;
+const inClass = 'quiz-'+id+'a', atHome = 'quiz-'+id+'b';
+
 function sample() {
   const short = {promptHtml: '2 + 3', answer: '5', explanationHtml: 'PRIVATE-EXPLANATION'};
   const choice = {promptHtml: '3 + 4', options: ['6', '7', '8'], answer: 'b', explanationHtml: 'PRIVATE-EXPLANATION'};
   return {
-    id:'g22', previousId:'g21', title:'Тестовый урок 22', book:'Тестовый учебник',
-    kicker:'Занятие 22', durationMinutes:45, goals:['Сложение'], prerequisites:['Числа'],
+    id, previousId:'g'+previous, title:'Тестовый урок '+number, book:'Тестовый учебник',
+    kicker:'Занятие '+number, durationMinutes:45, goals:['Сложение'], prerequisites:['Числа'],
     theoryHtml:'<p>Тестовая теория</p>', teacherNotesHtml:'<p>PRIVATE-TEACHER</p>',
     examples:[{title:'Пример', problemHtml:'Сумма', solutionHtml:'Разбор'}],
     practice:[1,2,3].map(n=>({promptHtml:'Задача ' + n, solutionHtml:'PRIVATE-SOLUTION'})),
@@ -43,19 +50,19 @@ function build(tmp) {
     }
     assert(!/teacher\.pdf$|quiz-rows\.json|\.key$/.test(file),file);
   }
-  assert(read('g21.html').includes('href="g22.html"'));
-  assert(read('geometry.html').includes('href="ws22.html"'));
-  assert(read('quiz-g22a.html').includes('1 вопрос.'));
-  assert(read('quiz-g22b.html').includes('2 вопроса.'));
-  assert(read('s22.html').includes('3 / 3'));
-  assert.equal(fs.readdirSync(path.join(site,'assets/slides/g22')).length,3);
-  assert.equal(read('files/ws22-student.pdf').slice(0,5),'%PDF-');
-  assert(fs.existsSync(path.join(site,'t/files/ws22-teacher.pdf.bin')));
+  assert(read('g'+previous+'.html').includes(`href="${id}.html"`));
+  assert(read('geometry.html').includes(`href="${ws}.html"`));
+  assert(read(inClass+'.html').includes('1 вопрос.'));
+  assert(read(atHome+'.html').includes('2 вопроса.'));
+  assert(read('s'+number+'.html').includes('3 / 3'));
+  assert.equal(fs.readdirSync(path.join(site,'assets/slides/'+id)).length,3);
+  assert.equal(read('files/'+ws+'-student.pdf').slice(0,5),'%PDF-');
+  assert(fs.existsSync(path.join(site,'t/files/'+ws+'-teacher.pdf.bin')));
   const keys = {};
   for (const row of JSON.parse(fs.readFileSync(path.join(result,'private/quiz-rows.json')))) {
     (keys[row.quiz] ||= []).push(row.answer);
   }
-  assert.deepEqual(keys,{'quiz-g22a':['5'],'quiz-g22b':['b','5']});
+  assert.deepEqual(keys,{[inClass]:['5'],[atHome]:['b','5']});
   return {result, site, key, keys};
 }
 
@@ -68,7 +75,7 @@ async function check(browser, {result, site, key, keys}) {
   // Local preview, without the site's auth, external requests or a live server.
   await page.route('https://**', r=>r.abort());
   await page.goto(pathToFileURL(path.join(result,'private/preview/index.html')).href);
-  await page.click('[href="quiz-g22a.html"]');
+  await page.click(`[href="${inClass}.html"]`);
   await page.fill('input[name=q1]','5');
   await page.click('#qzGo');
   await page.waitForSelector('#qzScore');
@@ -90,8 +97,8 @@ async function check(browser, {result, site, key, keys}) {
       edu_boards:[{id:'a',student_id:'pupil',title:'Тест',data:{els:[],bg:'grid'},revision:0,created_at:new Date().toISOString()}]
     });
   });
-  await page.goto(base+'g22.html');
-  await page.click('a[href="ws22.html"]');
+  await page.goto(base+id+'.html');
+  await page.click(`a[href="${ws}.html"]`);
   await page.waitForSelector('#wsSend');
   assert.equal(await page.locator('.sheet textarea').count(),3);
   await page.locator('.sheet textarea').first().fill('Мой ответ');
@@ -102,27 +109,27 @@ async function check(browser, {result, site, key, keys}) {
     localStorage.mockSession = JSON.stringify({user:{id:'u1',email:'teacher@test.local'}});
     localStorage.setItem('ws.student','pupil');
   });
-  await page.goto(base+'g22.html');
+  await page.goto(base+id+'.html');
   await page.waitForSelector('[data-teacher-check]');
   assert.match(await page.textContent('main'), /PRIVATE-TEACHER/);
-  await page.click('a[href="t.html#ws22"]');
+  await page.click(`a[href="t.html#${ws}"]`);
   await page.waitForSelector('#wsWho');
   assert.equal(await page.locator('.sheet textarea').first().inputValue(),'Мой ответ');
   await page.goto(base+'journal.html');
-  await page.selectOption('#lTopic','g22');
+  await page.selectOption('#lTopic',id);
   assert.equal(await page.inputValue('#lHw'),'Д1. x^(2) + log_(3) 9');
-  assert.equal(await page.inputValue('#lQuiz'),'quiz-g22b');
+  assert.equal(await page.inputValue('#lQuiz'),atHome);
   await page.goto(base+'board.html?b=a');
   await page.waitForFunction(()=>window.__board?.board()?.id === 'a');
   await page.click('#bdSlBtn');
   await page.selectOption('#bdSlG','Геометрия · Атанасян');
-  await page.selectOption('#bdSlD','g22');
+  await page.selectOption('#bdSlD',id);
   const thumbs = page.locator('#bdSl [data-k] img');
   assert.equal(await thumbs.count(),3);
   await thumbs.last().evaluate(async img=>{img.loading='eager';await img.decode();});
   assert.equal(await thumbs.last().evaluate(img=>img.naturalWidth),1280);
   await thumbs.last().click();
-  await page.waitForFunction(()=>window.__board.els().some(el=>el.src==='sl:g22/03'));
+  await page.waitForFunction(id=>window.__board.els().some(el=>el.src==='sl:'+id+'/03'),id);
   assert.deepEqual(errors,[]);
   console.log('PASS: new lesson, offline preview, student submission, teacher edition, journal and board');
 }

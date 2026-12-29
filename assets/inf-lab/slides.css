@@ -287,3 +287,9 @@ dialog button:not(:disabled):hover,dialog button:focus-visible{background:var(--
   #ui #cnt{font-size:14px;padding-inline:4px}
   .done{min-width:35px;height:35px}
 }
+
+body[data-embedded=board] .bar .share{background:#285140;color:#fff;padding:8px 12px;border-radius:20px;white-space:nowrap}
+body[data-embedded=board] .bar .share:hover{background:#173d30}
+@media (max-width: 430px) {
+  body[data-embedded=board] .bar strong{display:none}
+}

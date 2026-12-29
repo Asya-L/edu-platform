@@ -1,26 +1,12 @@
 // Only plain source and the last displayed output are shared. Opening a card never runs it.
-window.createPythonBoard = function({stage, find, post, closePops, toast}) {
+window.createPythonBoard = function({stage, find, post, closePops, toast, presentation, present}) {
   const byId = id => document.getElementById(id);
   const links = byId('bdPyLinks'), panel = byId('bdPyPanel'), editor = byId('bdPyEditor');
   const button = byId('bdPython'), save = byId('bdPyPost');
-  const drafts = new Map(), decks = new Map(), badges = new Map();
+  const drafts = new Map(), badges = new Map();
   let active, request = 0, lastView;
   const isCard = e => e.t === 'text' && e.py === true;
-  const slide = e => e.t === 'img' && /^sl:infstart([1-5])-lab\/(0[1-9]|1[0-3])$/.exec(e.src);
-
-  // The board reads exactly the program printed in the lesson, including its indentation.
-  async function example(n, k) {
-    if (!decks.has(n)) {
-      decks.set(n, fetch('sinfstart'+n+'.html', {cache:'no-cache'}).then(async response => {
-        if (!response.ok) throw Error();
-        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const slides = [...doc.querySelectorAll('.slide')];
-        if (slides.length !== 13) throw Error();
-        return slides.map(s => s.querySelector('.python pre')?.textContent || '');
-      }).catch(e => { decks.delete(n); throw e; }));
-    }
-    return (await decks.get(n))[k-1];
-  }
+  const slide = presentation.parse;
 
   function close() {
     request++;
@@ -59,8 +45,9 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
     panel.classList.toggle('slide-code', !!match);
     const card = source && isCard(source);
     const key = source ? source.id : null;
-    const title = match ? 'Урок '+match[1]+' · Слайд '+Number(match[2]) : card ? 'Пример с доски' : 'Черновик';
+    const title = match ? 'Урок '+match.lesson+' · Слайд '+match.n : card ? 'Пример с доски' : 'Черновик';
     let draft = drafts.get(key);
+    if (draft && match && draft.source.src !== source.src) draft = null;
     if (draft && card && (draft.source.s !== source.s || draft.source.result !== source.result) &&
         draft.node.querySelector('textarea').value === draft.source.s) draft = null;
     position(source);
@@ -75,7 +62,7 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
       let code = card ? source.s : '';
       if (match) {
         editor.textContent = 'Загружаю пример…';
-        try { code = await example(match[1], Number(match[2])); }
+        try { code = await presentation.example(match); }
         catch {
           if (request === ticket) editor.textContent = 'Пример не загрузился. Повтори попытку или открой «Свой код».';
           return;
@@ -135,12 +122,24 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
       if (w < (card ? 98 : 280) || y < -16 || y > stage.clientHeight+16 || x < 0 || x > stage.clientWidth+100) continue;
       shown.add(e.id);
       let b = badges.get(e.id);
-      if (!b) {
-        b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = card ? 'Открыть' : 'Python';
-        b.setAttribute('aria-label',card ? 'Открыть код Python с доски' : 'Python · Урок '+match[1]+' · Слайд '+Number(match[2]));
-        b.onclick = () => { const current = find(e.id); if (current) open(current); };
+      if (!b || b.dataset.ref !== (e.src || '')) {
+        b?.remove();
+        b = document.createElement('div');
+        b.dataset.ref = e.src || '';
+        const code = document.createElement('button');
+        code.type = 'button';
+        code.textContent = card ? 'Открыть' : 'Python';
+        code.setAttribute('aria-label',card ? 'Открыть код Python с доски' : 'Python · Урок '+match.lesson+' · Слайд '+match.n);
+        code.onclick = () => { const current = find(e.id); if (current) open(current); };
+        b.append(code);
+        if (match) {
+          const play = document.createElement('button');
+          play.type = 'button';
+          play.textContent = 'Интерактив';
+          play.title = 'Открыть этот слайд для совместной работы';
+          play.onclick = () => { const current = find(e.id); if (current) present(current); };
+          b.append(play);
+        }
         links.append(b);
         badges.set(e.id,b);
       }
@@ -184,5 +183,5 @@ window.createPythonBoard = function({stage, find, post, closePops, toast}) {
       result.forEach((s,i) => c.fillText(s,16,84+24*(code.length+i),w-32));
     }
   }
-  return {place, open, close, reset, draw, size};
+  return {place, open, close, reset, draw, size, post};
 };

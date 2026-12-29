@@ -1,7 +1,8 @@
 #bdPython,#bdPyLinks button,#bdPyPanel .run{background:#285140;color:white}
 #bdPython:hover,#bdPyLinks button:hover,#bdPyPanel .run:hover{background:#173d30}
 #bdPyLinks{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-#bdPyLinks button{position:absolute;pointer-events:auto;top:0;left:0;border:0;border-radius:20px;cursor:pointer;font:700 13px var(--f-body);padding:5px 12px;white-space:nowrap;touch-action:manipulation}
+#bdPyLinks>div{position:absolute;top:0;left:0;display:flex;gap:4px}
+#bdPyLinks button{pointer-events:auto;border:0;border-radius:20px;cursor:pointer;font:700 13px var(--f-body);padding:5px 12px;white-space:nowrap;touch-action:manipulation}
 #bdPyPanel{position:absolute;z-index:15;right:12px;top:var(--py-top);width:min(510px,46vw);max-height:calc(100dvh - var(--py-top) - 10px);overflow:auto;overscroll-behavior:contain;background:#fcfaf2;color:#1f4036;border:1px solid #aba68f;border-radius:15px;box-shadow:0 10px 36px #172f292b;font:600 14px/1.35 var(--f-body)}
 #bdPyPanel :is(.py-head,.py-foot,.bar,.console){display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}
 #bdPyPanel button{cursor:pointer;background:transparent;color:inherit;font:700 14px var(--f-body);border:0;border-radius:20px;padding:7px 10px}
@@ -44,4 +45,22 @@
   #bdBar .bd-b{width:32px;height:34px}
   #bdBar .bd-title{max-width:46vw}
   #bdBar .bd-right{flex-wrap:wrap;gap:3px}
+}
+
+/* Live lesson and the drawing canvas share the board's work area. */
+#bdLive{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:10;background:#fcfaf2;cursor:auto}
+#bdInk,#bdSlLive{background:#285140;color:white;padding:10px 16px}
+#bdInk:hover,#bdSlLive:hover{background:#173d30}
+.bd-live-choice{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:2px 0 16px;padding:14px 18px;background:#edf5ee;border:1px solid #c6ddce;border-radius:14px;color:#234737}
+.bd-live-choice div:first-child{flex:1 1 270px}
+.bd-live-choice strong{font:800 17px var(--f-head)}
+.bd-live-choice p{margin:4px 0 0;font:500 14px/1.45 var(--f-body)}
+.bd-live-choice div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.bd-live-choice a{margin:auto;color:#285140;font:700 13px var(--f-body);white-space:nowrap}
+.bd-present-controls,#bdBar.presenting .bd-grp:not(:first-child),#bdBar.presenting #bdStudentView{display:none}
+#bdBar.presenting .bd-present-controls{display:flex;gap:12px;align-items:center;color:var(--ink-soft);font:600 13px/1.35 var(--f-body)}
+@media(max-width:850px){
+  #bdBar.presenting .bd-title,#bdBar.presenting .bd-present-controls span{display:none}
+  .bd-live-choice{padding:12px}
+  #bdSlLive{padding:9px 12px}
 }

@@ -1,5 +1,6 @@
 (() => {
   const {lesson,title,topic} = document.body.dataset;
+  const embedded=document.body.dataset.embedded==='board';
   const slides = [...document.querySelectorAll('.slide')];
   const byId = id => document.getElementById(id);
   const two = n => String(n).padStart(2,'0');
@@ -159,17 +160,21 @@
     if (s.querySelector('.device')) display(s.querySelector('.device'));
     const answers=s.querySelector('.answers');
     if(answers) {
-      [...answers.children].forEach((b,j)=>b.onclick=()=>{
-        [...answers.children].forEach(x=>x.removeAttribute('class'));
+      const buttons=[...answers.children], feedback=answers.nextElementSibling;
+      const initial=feedback.textContent;
+      function answer(j) {
+        const b=buttons[j];
         const ok=j===+answers.dataset.right;
-        if(ok) [...answers.children].forEach(x=>x.disabled=true);
-        b.className=ok?'right':'retry';
-        answers.nextElementSibling.textContent=(ok?'Верно! ':'')+(ok?answers.dataset.why:answers.dataset.hint);
-        if(ok && s.classList.contains('cover')) {
-          s.classList.add('solved');
-          display(s.querySelector('.device'),true);
+        buttons.forEach(x=>{x.removeAttribute('class'); x.disabled=ok;});
+        if(b) b.className=ok?'right':'retry';
+        feedback.textContent=b ? (ok?'Верно! '+answers.dataset.why:answers.dataset.hint) : initial;
+        if(s.classList.contains('cover') && s.classList.contains('solved')!==ok) {
+          s.classList.toggle('solved',ok);
+          display(s.querySelector('.device'),ok);
         }
-      });
+      }
+      buttons.forEach((b,j)=>b.onclick=()=>answer(j));
+      if(embedded) s.answer=answer;
     }
     const panel=s.querySelector('.python');
     if(panel) {
@@ -235,7 +240,8 @@
     ui.style.setProperty('--progress',((current+1)/slides.length*100)+'%');
     byId('stage').scrollTop=0;
     slides[current].scrollTop=0;
-    try{history.replaceState(null,'','#'+(current+1));}catch{}
+    if(embedded) window.boardDeck?.navigate(current+1);
+    else try{history.replaceState(null,'','#'+(current+1));}catch{}
   }
   function fromHash(){go((parseInt(location.hash.slice(1),10)||1)-1);}
   byId('prev').onclick=()=>go(current-1);
@@ -270,7 +276,40 @@
     touch=null;
   },{passive:true});
   addEventListener('resize',fit);
-  addEventListener('hashchange',fromHash);
   fit();
-  fromHash();
+  if(embedded) {
+    go(0);
+    // The host can restore a board snapshot without replaying clicks or running code.
+    let applying=false;
+    window.boardDeck={
+      navigate(n){ if(!applying) this.onPage?.(n); },
+      apply(n,state={}) {
+        applying=true;
+        try {
+          if(current!==n-1) { if(contents.open) contents.close(); go(n-1); }
+          const slide=slides[current];
+          slide.modelState?.apply(state.model);
+          const answer=state.answer;
+          slide.answer?.(Number.isInteger(answer) && answer>=0 && answer<slide.querySelectorAll('.answers button').length ? answer : -1);
+          slide.querySelectorAll('.done').forEach((b,i)=>b.setAttribute('aria-pressed',String(state.done?.[i]===true)));
+        } finally { applying=false; }
+      }
+    };
+    slides.forEach((slide,i)=>{
+      for(const group of slide.querySelectorAll('.answers,.model,.done')) {
+        group.addEventListener('click',e=>{
+          if(applying || current!==i || !e.target.closest('button')) return;
+          const state={};
+          if(slide.modelState) state.model=slide.modelState.read();
+          if(slide.answer) state.answer=[...slide.querySelectorAll('.answers button')].findIndex(b=>b.classList.contains('right')||b.classList.contains('retry'));
+          const marks=[...slide.querySelectorAll('.done')];
+          if(marks.length) state.done=marks.map(b=>b.getAttribute('aria-pressed')==='true');
+          window.boardDeck.onState?.(i+1,state);
+        });
+      }
+    });
+  } else {
+    addEventListener('hashchange',fromHash);
+    fromHash();
+  }
 })();

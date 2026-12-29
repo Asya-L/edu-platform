@@ -16,7 +16,7 @@
     ).join('')+'</div>';
   }
   function next(k,max,label='Следующий шаг') {
-    return `<div class="choices"><button data-step="-1" aria-label="Шаг назад" ${k===0?'disabled':''}>←</button>
+    return `<div class="choices" data-steps="${max}"><button data-step="-1" aria-label="Шаг назад" ${k===0?'disabled':''}>←</button>
       <button data-step="${k>=max?-max:1}" class="primary">${k>=max?'↺ Сначала':label+' →'}</button>
       <small>${k+1} / ${max+1}</small></div>`;
   }
@@ -213,6 +213,24 @@
       }
     }
     function draw() { el.innerHTML=render(); }
+    // Board participants share only the four controls of this experiment.
+    // Restrict choices to those actually offered on this slide.
+    if (document.body.dataset.embedded === 'board') {
+      const read=()=>[pick,k,alt,Number(shown)];
+      const start=read();
+      slide.modelState={read, apply(value=start) {
+        if (!Array.isArray(value) || value.length!==4 || !value.every(Number.isInteger)) return;
+        const [p,step,a,revealed]=value;
+        const mask=[...el.querySelectorAll('[data-bit]')].reduce((m,b)=>m|Number(b.dataset.bit),0);
+        if (p!==start[0] && !(mask && p>=0 && p<=mask) && !el.querySelector('[data-pick="'+p+'"]')) return;
+        if (step<0 || step>Number(el.querySelector('[data-steps]')?.dataset.steps || 0)) return;
+        if (a!==0 && (a!==1 || !el.querySelector('[data-alt="1"]'))) return;
+        if (revealed!==0 && revealed!==1) return;
+        if (read().every((n,i)=>n===value[i])) return;
+        pick=p; k=step; alt=a; shown=!!revealed;
+        draw();
+      }};
+    }
     el.addEventListener('click',e=>{
       const target=e.target.closest('button');
       if(!target) return;

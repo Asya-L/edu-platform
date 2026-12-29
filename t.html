@@ -19,9 +19,10 @@
 
 <div id="tview"><section class="hero"><div class="wrap narrow"><h1>Открываю…</h1></div></section></div>
 <script src="assets/worksheet.js"></script>
+<script src="assets/teacher-files.js?v=1"></script>
 <script>
 (function(){
-var K = window.KABINET, cache = {}, keys = {}, cur = null;
+var K = window.KABINET, cache = {}, cur = null;
 var STUDENT_URL = 'https://asya-l.github.io/edu-platform/';
 var TP = K.teacherPages, TF = [
   "files/ws1-teacher.pdf",
@@ -184,24 +185,7 @@ var TP = K.teacherPages, TF = [
   "files/wsmg25-teacher.pdf"
 ], VER = 'lp-2409c7c54ac3f775';
 var view = document.getElementById('tview');
-function b64(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-function key(name){
-  if (!keys[name]) keys[name] = K.sb.from('edu_secrets').select('value').eq('name',name).maybeSingle().then(function(r){
-    if (!r.data) throw new Error('nokey');
-    return crypto.subtle.importKey('raw', b64(r.data.value), 'AES-GCM', false, ['decrypt']); });
-  return keys[name];
-}
-async function open(path, version, secret){
-  if (/^t\/(?:(?:a21|ma27|mg25|g22)|(?:ws(?:a21|ma27|mg25|22))|files\/ws(?:a21|ma27|mg25|22)-teacher\.pdf)\.bin$/.test(path)) {
-    secret = 'informatics_content_key';
-  }
-  if (/^t\/(?:files\/wsa(?:19|20)-teacher\.pdf|(?:ws)?a(?:19|20))\.bin$/.test(path)) {
-    secret = 'informatics_content_key';
-  }
-  var k = await key(secret || 'content_key'); var res = await fetch(path + '?v=' + (version || VER)); if (!res.ok) throw new Error('nofile');
-  var buf = new Uint8Array(await res.arrayBuffer());
-  return crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, k, buf.slice(12));
-}
+var files = window.createTeacherFiles(K.sb, VER), open = files.open;
 function fail(t){ view.innerHTML = '<section class="hero"><div class="wrap narrow"><h1>Нет доступа</h1><p class="lede">'+t+'</p></div></section>'; document.documentElement.classList.remove('auth-wait'); }
 // Extend old encrypted indexes in memory without replacing any protected files.
 function attachLessonLinks(name){
@@ -282,7 +266,7 @@ function teacherNote(id, label, html){
 async function loadInformatics(name){
   var notes = open('t/' + name + '-notes.bin', infLessons[name].edition || 'b48a552da8f0', 'informatics_content_key')
     .then(function(data){ return JSON.parse(new TextDecoder().decode(data)); })
-    .catch(function(){ delete keys.informatics_content_key; return null; });
+    .catch(function(){ return null; });
   var response = await fetch(name + '.html', {cache:'no-cache'});
   if (!response.ok) throw new Error('nofile');
   var page = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -318,7 +302,7 @@ view.addEventListener('click', async function(ev){
   try {
     var res = await K.sb.from('edu_teacher_materials').select('pdf_base64').eq('id', pdf.material).maybeSingle();
     if (res.error || !res.data || !res.data.pdf_base64) throw new Error('No teacher material');
-    var url = URL.createObjectURL(new Blob([b64(res.data.pdf_base64)], {type:'application/pdf'}));
+    var url = URL.createObjectURL(new Blob([files.decode64(res.data.pdf_base64)], {type:'application/pdf'}));
     if (tab && !tab.closed) tab.location.replace(url);
     else {
       var link = document.createElement('a'); link.href = url; link.download = pdf.file;
@@ -386,7 +370,7 @@ async function addSectionPractice(html){
       open('t/g5-homework-solutions.bin', 'g5-homework-1').then(function(data){ return new TextDecoder().decode(data); }).catch(function(){ return ''; }),
       open('t/g5-advanced-notes.bin', 'a0ea12f5c54c', 'g5_advanced_content_key')
         .then(function(data){ return JSON.parse(new TextDecoder().decode(data)); })
-        .catch(function(){ delete keys.g5_advanced_content_key; return null; })
+        .catch(function(){ return null; })
     ]);
     var res = results[0];
     if (!res.ok) return html;
@@ -459,7 +443,7 @@ async function route(){
         } else p = Object.hasOwn(infLessons, name) ? await loadInformatics(name) : JSON.parse(new TextDecoder().decode(await open('t/' + name + '.bin')));
         if (!p.retry) cache[name] = p;
       }
-    } catch(e) { if (location.hash !== hash) return; keys = {}; fail(e.message === 'nokey' ? 'Эта часть сайта открыта только учителю.' : 'Страница не загрузилась. Проверьте интернет и обновите страницу.'); return; }
+    } catch(e) { if (location.hash !== hash) return; fail(e.message === 'nokey' ? 'Эта часть сайта открыта только учителю.' : 'Страница не загрузилась. Проверьте интернет и обновите страницу.'); return; }
     var html = name === 'g5' ? await addSectionPractice(p.html) : p.html;
     if (location.hash !== hash) return;
     document.title = p.title; view.innerHTML = html; cur = name;
