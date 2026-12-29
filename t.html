@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Кабинет учителя</title>
-<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=37ad79fc9958"></script>
+<script>document.documentElement.dataset.page="t";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script><style>html.auth-wait body{visibility:hidden}</style><script src="assets/vendor/supabase.js"></script><script src="config.js?v=d4b70a7c"></script><script src="assets/auth.js?v=c6da60f5a224"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=cde2999d">
-<script src="assets/catalogs.js?v=40d047bf44d2"></script>
+<script src="assets/catalogs.js?v=190e8182b25a"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -177,8 +177,12 @@ var TP = K.teacherPages, TF = [
   "files/ws21-teacher.pdf",
   "files/wsmg24-teacher.pdf",
   "files/wsa19-teacher.pdf",
-  "files/wsa20-teacher.pdf"
-], VER = 'lp-classic1920-v1';
+  "files/wsa20-teacher.pdf",
+  "files/wsa21-teacher.pdf",
+  "files/ws22-teacher.pdf",
+  "files/wsma27-teacher.pdf",
+  "files/wsmg25-teacher.pdf"
+], VER = 'lp-2409c7c54ac3f775';
 var view = document.getElementById('tview');
 function b64(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 function key(name){
@@ -188,6 +192,9 @@ function key(name){
   return keys[name];
 }
 async function open(path, version, secret){
+  if (/^t\/(?:(?:a21|ma27|mg25|g22)|(?:ws(?:a21|ma27|mg25|22))|files\/ws(?:a21|ma27|mg25|22)-teacher\.pdf)\.bin$/.test(path)) {
+    secret = 'informatics_content_key';
+  }
   if (/^t\/(?:files\/wsa(?:19|20)-teacher\.pdf|(?:ws)?a(?:19|20))\.bin$/.test(path)) {
     secret = 'informatics_content_key';
   }
@@ -202,7 +209,12 @@ function attachLessonLinks(name){
     var target = pack.id + '.html';
     if (name === pack.course) {
       var main = view.querySelector('main') || view;
-      if (!main.querySelector('a[href="' + target + '"]')) main.insertAdjacentHTML('beforeend', pack.row);
+      if (!main.querySelector('a[href="' + target + '"]')) {
+        var previous = main.querySelector('a[href="' + pack.previous + '.html"]');
+        var block = previous && previous.closest('.new-lesson-pack, .lessons');
+        if (block) (block.closest('.new-lesson-pack') || block).insertAdjacentHTML('afterend', pack.row);
+        else main.insertAdjacentHTML('beforeend', pack.row);
+      }
     }
     if (name === pack.previous) {
       var pager = view.querySelector('.pager');

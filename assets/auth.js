@@ -264,7 +264,15 @@ var TEACHER_PAGES = [
   "a19",
   "wsa19",
   "a20",
-  "wsa20"
+  "wsa20",
+  "a21",
+  "wsa21",
+  "g22",
+  "ws22",
+  "ma27",
+  "wsma27",
+  "mg25",
+  "wsmg25"
 ];
 var root = document.documentElement;
 var page = root.dataset.page || '';

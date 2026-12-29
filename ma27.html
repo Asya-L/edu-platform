@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Формулы для преобразования суммы, разности и произведения тригонометрических функций</title>
+<script>document.documentElement.dataset.page="ma27";document.documentElement.classList.add("auth-wait");setTimeout(function(){document.documentElement.classList.remove("auth-wait")},6000)</script>
+<style>html.auth-wait body{visibility:hidden}</style>
+<script src="assets/vendor/supabase.js"></script>
+<script src="config.js?v=d4b70a7c"></script>
+<script src="assets/auth.js?v=c6da60f5a224"></script>
+<meta name="description" content="Формулы для преобразования суммы, разности и произведения тригонометрических функций">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=cde2999d">
+<link rel="stylesheet" href="assets/lesson-pack.css?v=20261117-1">
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="logo">∑</span>Кабинет <span class="sub">математики</span></a>
+  <nav class="nav"><a href="index.html">Главная</a><a href="homework.html">Домашка</a><a href="board.html">Доска</a><a href="geometry.html" class="">Геометрия</a><a href="algebra.html" class="on">Алгебра</a><a href="ege-math.html">ЕГЭ</a><a href="ege-inf.html">Информатика</a><a href="reference.html">Справочник</a><a href="library.html">Материалы</a><a href="help.html">Помощь</a></nav>
+</div></header>
+<section class="hero" style="padding-bottom:20px"><div class="wrap narrow">
+  <div class="kicker">Мерзляк · Алгебра, 10 класс · § 27</div>
+  <h1>Формулы для преобразования суммы, разности и произведения тригонометрических функций</h1>
+
+  <div class="btns">
+    <a class="btn" href="sma27.html">▶ Презентация</a>
+    <a class="btn lime" href="wsma27.html">Рабочий лист</a>
+    <a class="btn ghost" href="#homework">Домашнее задание</a>
+  </div>
+</div></section>
+<main class="wrap narrow">
+<h2>Теория</h2><h3>Как обойтись без таблицы для 75°?</h3>
+<p>Попробуем вычислить sin 75° + sin 15°. Заметь, что 75° и 15° одинаково удалены от 45°. Их можно записать как 45° + 30° и 45° − 30°. Все четыре числа в этих двух записях теперь табличные.</p>
+<div class="proof"><span class="lbl">Разложим оба синуса</span><p>sin(45° + 30°) = sin 45° cos 30° + cos 45° sin 30°</p><p>sin(45° − 30°) = sin 45° cos 30° − cos 45° sin 30°</p><p>При сложении последние слагаемые уничтожаются, а первые дают 2 sin 45° cos 30° = √6/2.</p></div>
+<h3>Как найти середину для любых углов?</h3>
+<p>Углы можно представить точками на числовой прямой. Середина между α и β равна m = (α + β)/2. От неё до первого угла нужно сделать шаг d = (α − β)/2. До второго — такой же шаг в обратном направлении. Если α меньше β, шаг d отрицателен.</p>
+<div class="def"><span class="lbl">Полусумма и полуразность</span><p>m + d = (α + β + α − β)/2 = α.</p><p>m − d = (α + β − α + β)/2 = β.</p></div>
+<h3>Сумма и разность синусов</h3>
+<p>Вместо 45° и 30° в первом вычислении можно взять любые m и d. При сложении выживут одинаковые слагаемые. При вычитании они уйдут, зато удвоятся слагаемые с противоположными знаками.</p>
+<div class="thm"><p>sin α + sin β = 2 sin m cos d</p><p>sin α − sin β = 2 cos m sin d</p></div>
+<p>Быстрая проверка. Если α = β, то d = 0. В сумме получим 2 sin α, а в разности нуль.</p>
+<h3>Сумма и разность косинусов</h3>
+<p>Для косинуса знак в формуле сложения меняется. Выпиши две строки и вычти вторую из первой.</p>
+<div class="proof"><p>cos α = cos m cos d − sin m sin d</p><p>cos β = cos m cos d + sin m sin d</p></div>
+<div class="thm"><p>cos α + cos β = 2 cos m cos d</p><p>cos α − cos β = −2 sin m sin d</p></div>
+<div class="warn"><span class="lbl">Куда исчезает минус?</span><p>Если в последней формуле поменять порядок углов в полуразности, то sin(−d) = −sin d. Поэтому 2 sin m sin((β − α)/2) тоже верно. Менять и порядок, и ещё раз знак нельзя.</p></div>
+<h3>А если складывают тангенсы?</h3>
+<p>Запишем каждый тангенс через синус и косинус и приведём дроби к общему знаменателю. Числитель sin α cos β + cos α sin β узнаём как sin(α + β). При вычитании получим sin(α − β).</p>
+<p>tg α ± tg β = sin(α ± β)/(cos α cos β), если cos α cos β ≠ 0.</p>
+<p>Для котангенса общим знаменателем служит sin α sin β. При вычитании числитель равен cos α sin β − sin α cos β, поэтому порядок углов меняется.</p>
+<p>ctg α + ctg β = sin(α + β)/(sin α sin β), а ctg α − ctg β = sin(β − α)/(sin α sin β). В обеих записях sin α sin β ≠ 0.</p>
+<h3>Обратная задача. Как раскрыть произведение?</h3>
+<p>Пусть теперь известны m и d. Углы α и β мы уже умеем восстанавливать. Подставим вместо них m + d и m − d. Для краткости обозначим m буквой u, а d буквой v.</p>
+<div class="thm"><p>2 sin u cos v = sin(u + v) + sin(u − v)</p><p>2 cos u cos v = cos(u + v) + cos(u − v)</p><p>2 sin u sin v = cos(u − v) − cos(u + v)</p></div>
+<p>Для последнего равенства из cos(u − v) вычли cos(u + v). При u = v выходит знакомая формула 2 sin² u = 1 − cos 2u из § 26. Если перед произведением нет двойки, правую часть надо разделить на два.</p>
+<h3>Как выбрать направление?</h3><p>В дроби ищи общий множитель, для этого часто выгодно свернуть суммы. В длинной цепочке произведений раскрой каждое в разность. Проверь, не совпадает ли конец одной пары с началом следующей. При сокращении запиши до преобразований, когда исходный знаменатель равен нулю.</p><div class="ex"><span class="lbl">Пример 1 · Сумма</span><p>Вычисли cos 75° + cos 15°.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Середина равна 45°, шаг равен 30°. Получаем 2 cos 45° cos 30° = 2 · (√2/2) · (√3/2) = √6/2.</p></div></div><div class="ex"><span class="lbl">Пример 2 · Разность</span><p>Вычисли sin 105° − sin 15°.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Полусумма равна 60°, полуразность равна 45°. Поэтому разность равна 2 cos 60° sin 45° = √2/2.</p></div></div><div class="ex"><span class="lbl">Пример 3 · Порядок углов</span><p>Сравни с нулём и вычисли cos 105° − cos 15°.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Косинус убывает от 0° до 180°, поэтому ждём отрицательное число. Формула даёт −2 sin 60° sin 45° = −√6/2.</p></div></div><div class="ex"><span class="lbl">Пример 4 · Множитель</span><p>Упрости sin 7x + sin 3x.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Полусумма (7x + 3x)/2 = 5x, полуразность (7x − 3x)/2 = 2x. Ответ 2 sin 5x cos 2x. Проверка аргументов даёт 5x + 2x = 7x и 5x − 2x = 3x.</p></div></div><div class="ex"><span class="lbl">Пример 5 · Дробь и ОДЗ</span><p>Упрости (sin 5x + sin x)/(cos 5x + cos x).</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Знаменатель равен 2 cos 3x cos 2x. Оба множителя должны быть отличны от нуля. В числителе 2 sin 3x cos 2x. После сокращения получаем tg 3x при cos 3x ≠ 0 и cos 2x ≠ 0. Например, x = π/4 по-прежнему исключён, хотя tg(3π/4) существует.</p></div></div><div class="ex"><span class="lbl">Пример 6 · Сумма тангенсов</span><p>Найди tg 75° + tg 15°.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Числитель равен sin 90° = 1. Знаменатель cos 75° cos 15° = (cos 90° + cos 60°)/2 = 1/4. Получаем 1/(1/4) = 4.</p></div></div><div class="ex"><span class="lbl">Пример 7 · Из произведения в разность</span><p>Вычисли sin 75° sin 15°.</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Удвоим произведение. Тогда 2 sin 75° sin 15° = cos 60° − cos 90° = 1/2. Делим на два и получаем 1/4.</p></div></div><div class="ex"><span class="lbl">Пример 8 · Цепочка</span><p>Упрости 2 sin x (sin 2x + sin 4x + sin 6x).</p><div class="ex-sol"><span class="ex-h">Решение</span><p>Раскроем скобки и каждую пару синусов превратим в разность косинусов. Получим (cos x − cos 3x) + (cos 3x − cos 5x) + (cos 5x − cos 7x). Две пары сократятся, останется cos x − cos 7x. Мы не делили на sin x, поэтому равенство верно и при sin x = 0.</p></div></div><h2 id="practice">Задачи урока</h2><p>Реши в тетради. Ответы разберём на занятии.</p><div class="task"><span class="task-no">№ 1</span>Представь в виде произведения sin 9x + sin 5x.</div><div class="task"><span class="task-no">№ 2</span>Представь в виде произведения sin 9x − sin 5x.</div><div class="task"><span class="task-no">№ 3</span>Вычисли cos 120° − cos 30° через произведение.</div><div class="task"><span class="task-no">№ 4</span>Найди точное значение cos 105° cos 15°.</div><div class="task"><span class="task-no">№ 5</span>Упрости 2 sin 4x cos 3x − sin 7x.</div><div class="task"><span class="task-no">№ 6</span>Упрости (cos 7x − cos 3x)/(sin 7x − sin 3x). Укажи ОДЗ.</div><div class="task"><span class="task-no">№ 7</span>Найди ctg 15° + ctg 75° без вычисления отдельных котангенсов.</div><div class="task"><span class="task-no">№ 8</span>Вычисли 2 sin 10° (sin 20° + sin 40° + sin 60° + sin 80°).</div><h2 id="test">Тест к уроку</h2><div class="cards"><a class="card lime" href="quiz-ma27a.html"><div class="tag">8 вопросов · проверка сразу</div><h3>Формулы для преобразования суммы, разности и произведения тригонометрических функций</h3><div class="meta">Пройти →</div></a></div><h2 id="homework">Домашнее задание</h2><div class="goal">Выполни Д1–Д6. Обоснуй каждый ответ.</div><div class="task"><span class="task-no">Д1</span>Преобразуй в произведение cos 11x + cos 3x.</div><div class="task"><span class="task-no">Д2</span>Преобразуй в произведение cos 3x − cos 11x.</div><div class="task"><span class="task-no">Д3</span>Вычисли sin 165° + sin 75°.</div><div class="task"><span class="task-no">Д4</span>Вычисли sin 105° cos 15°.</div><div class="task"><span class="task-no">Д5</span>Упрости (sin 8x − sin 2x)/(cos 8x + cos 2x). Укажи ОДЗ.</div><div class="task"><span class="task-no">Д6</span>Упрости 2 sin x (cos 2x + cos 4x + cos 6x + cos 8x).</div><p><a href="quiz-ma27b.html">Самопроверка к домашнему заданию →</a></p><div class="pager"><a href="ma26.html">← Предыдущий урок</a><a href="algebra-m.html">Все уроки →</a></div></main>
+<footer><div class="wrap"><span>Кабинет математики · алгебра, геометрия, подготовка к ЕГЭ</span><span>Материалы к нашим занятиям</span></div></footer>
+
+</body>
+</html>
