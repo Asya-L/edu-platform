@@ -105,13 +105,9 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 .bd-mbtns{display:flex;flex-wrap:wrap;gap:3px} .bd-mbtns button{min-width:30px;height:30px;border:0;border-radius:7px;background:#F4F1F8;font:700 14px "Times New Roman",Georgia,serif;cursor:pointer;color:var(--ink);padding:0 6px}
 .bd-mbtns button:hover{background:var(--lav)} .bd-math select{font:inherit;border:1.5px solid var(--edge);border-radius:10px;padding:6px 8px;background:#fff}
 .bd-mhint{font-size:12px;color:var(--ink-soft);margin:8px 0 0;line-height:1.4}
-.bd-tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
-.bd-tpl{border:1.5px solid var(--edge);border-radius:14px;padding:10px;background:#fff}
-.bd-tpl canvas{display:block;width:100%;height:150px;background:#FBFAFE;border-radius:10px;margin-bottom:6px}
-.bd-tpl h4{margin:4px 0 6px;font:900 15px var(--f-head)} .bd-tpl .tf{display:flex;gap:6px;align-items:center;font:700 13.5px var(--f-body);margin:4px 0}
-.bd-tpl .tf input[type=number]{width:64px;padding:5px 7px} .bd-tpl .tf input[type=checkbox]{width:auto} .bd-tpl .tf select{width:auto;flex:1} .bd-tpl .bd-t{margin-top:8px}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="assets/board-templates.css?v=1">
 <link rel="stylesheet" href="assets/inf-lab/board.css?v=live1">
 <div id="bd">
   <div class="bd-bar" id="bdBar" hidden>
@@ -182,11 +178,12 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
       <p class="bd-mhint">На доске появится плашка со стрелкой ↗ — по ней ссылка откроется в новой вкладке. Двойной клик по плашке — изменить.</p>
     </div>
     <div class="bd-math" id="bdGraph" hidden>
-      <label class="bd-lbl" for="bdGraphF">Графики на этой плоскости — по одной функции в строке (до трёх)</label>
-      <textarea id="bdGraphF" rows="3" spellcheck="false" autocomplete="off" placeholder="x^2 − 4x + 3&#10;2x + 1&#10;|x − 2|" style="width:100%;font:500 16px var(--f-body);border:1.5px solid var(--edge);border-radius:10px;padding:8px 10px;resize:vertical"></textarea>
-      <p class="bd-mhint" id="bdGraphErr" hidden style="color:#C0392B"></p>
+      <label class="bd-lbl" for="bdGraphF">Графики на плоскости</label>
+      <canvas id="bdGraphPv" aria-label="Предпросмотр графиков"></canvas>
+      <textarea id="bdGraphF" rows="3" spellcheck="false" autocomplete="off" placeholder="x^2 − 4x + 3&#10;2x + 1&#10;|x − 2|" aria-describedby="bdGraphHint bdGraphErr"></textarea>
+      <p class="bd-mhint" id="bdGraphErr" role="status" hidden></p>
       <div class="bd-row"><button type="button" class="bd-t dark" id="bdGraphOk">Построить</button><button type="button" class="bd-t ghost" id="bdGraphX">Отмена</button></div>
-      <p class="bd-mhint">Пишите как в калькуляторе: <b>x^2</b>, <b>2x+1</b>, <b>sqrt(x)</b>, <b>|x−2|</b>, <b>1/x</b>, <b>sin x</b>, <b>2^x</b>, <b>log_2(x)</b>, <b>lg x</b>, <b>pi</b>. Пустое поле — убрать графики.</p>
+      <p class="bd-mhint" id="bdGraphHint">До трёх функций, по одной в строке. Попробуйте <b>sin²(x)</b>, <b>sqrt(x)</b>, <b>log_2(x)</b> или <b>1/x</b>. Очистите поле, чтобы оставить только оси и сетку.</p>
     </div>
     <textarea id="bdText" hidden spellcheck="false" aria-label="Текст на доске"></textarea>
     <div class="bd-syms" id="bdSyms" hidden><button type="button" tabindex="-1">²</button><button type="button" tabindex="-1">³</button><button type="button" tabindex="-1">√</button><button type="button" tabindex="-1">π</button><button type="button" tabindex="-1">°</button><button type="button" tabindex="-1">∠</button><button type="button" tabindex="-1">△</button><button type="button" tabindex="-1">⊥</button><button type="button" tabindex="-1">∥</button><button type="button" tabindex="-1">≠</button><button type="button" tabindex="-1">≈</button><button type="button" tabindex="-1">≤</button><button type="button" tabindex="-1">≥</button><button type="button" tabindex="-1">±</button><button type="button" tabindex="-1">·</button><button type="button" tabindex="-1">∈</button><button type="button" tabindex="-1">∉</button><button type="button" tabindex="-1">⊂</button><button type="button" tabindex="-1">∩</button><button type="button" tabindex="-1">∪</button><button type="button" tabindex="-1">⇒</button><button type="button" tabindex="-1">⇔</button><button type="button" tabindex="-1">α</button><button type="button" tabindex="-1">β</button><button type="button" tabindex="-1">γ</button><button type="button" tabindex="-1">φ</button><button type="button" tabindex="-1">Δ</button><button type="button" tabindex="-1">∞</button><button type="button" tabindex="-1">½</button><button type="button" tabindex="-1">⅓</button><button type="button" tabindex="-1">¼</button></div>
@@ -214,7 +211,41 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
   <div class="bd-pop bd-menu" id="bdMenu" hidden></div>
   <div class="bd-pop bd-figs" id="bdFigs" hidden></div>
   <div class="bd-pop bd-figs" id="bdSl" hidden></div>
-  <div class="bd-pop bd-figs" id="bdTpl" hidden></div>
+  <div class="bd-pop bd-figs" id="bdTpl" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font:900 18px var(--f-head)">Шаблоны</b>
+      <button type="button" class="bd-t ghost" data-x>Закрыть</button>
+    </div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">Точки и отрезки привязываются к отметкам. Потяните за правый нижний угол, чтобы изменить размер. Удалить шаблон можно клавишей Delete.</p>
+    <div class="bd-tpls">
+      <form class="bd-tpl" novalidate>
+        <h4>Координатная плоскость</h4>
+        <canvas data-pv="coord" aria-label="Предпросмотр координатной плоскости"></canvas>
+        <div class="tf">x от <input type="number" aria-label="Начало оси x" id="tcX0" value="-6"> до <input type="number" aria-label="Конец оси x" id="tcX1" value="6"></div>
+        <div class="tf">y от <input type="number" aria-label="Начало оси y" id="tcY0" value="-5"> до <input type="number" aria-label="Конец оси y" id="tcY1" value="5"></div>
+        <label class="tf"><input type="checkbox" id="tcN">Числа на осях</label>
+        <label for="tcF">График y =</label>
+        <input type="text" id="tcF" placeholder="x^2 − 4x + 3" spellcheck="false" autocomplete="off" aria-describedby="tcHint tcErr">
+        <p id="tcHint" class="bd-mhint">До трёх функций через «;». Дважды нажмите на плоскость на доске, чтобы изменить графики.</p>
+        <p id="tcErr" class="bd-mhint" role="status" hidden></p>
+        <button type="submit" class="bd-t dark" data-tpl="coord">Вставить</button>
+      </form>
+      <form class="bd-tpl" novalidate>
+        <h4>Числовая прямая</h4>
+        <canvas data-pv="numline" aria-label="Предпросмотр числовой прямой"></canvas>
+        <div class="tf">От <input type="number" id="tnA" aria-label="Начало прямой" value="-5"> до <input type="number" id="tnB" aria-label="Конец прямой" value="5"></div>
+        <p class="bd-mhint" role="status" hidden></p>
+        <button type="submit" class="bd-t dark" data-tpl="numline">Вставить</button>
+      </form>
+      <form class="bd-tpl" novalidate>
+        <h4>Тригонометрический круг</h4>
+        <canvas data-pv="unit" aria-label="Предпросмотр тригонометрического круга"></canvas>
+        <label class="tf">Подписи <select id="tuM"><option value="rad">радианы</option><option value="deg">градусы</option><option value="none">без подписей</option></select></label>
+        <p class="bd-mhint" role="status" hidden></p>
+        <button type="submit" class="bd-t dark" data-tpl="unit">Вставить</button>
+      </form>
+    </div>
+  </div>
   <div class="bd-pop bd-figs" id="bdTask" hidden></div>
   <div class="bd-empty" id="bdEmpty"><p>Загружаю доску…</p></div>
   <div class="bd-toast" id="bdToast" hidden></div>
@@ -222,6 +253,10 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 <script src="assets/inf-lab/python.js?v=board1"></script>
 <script src="assets/inf-lab/board-presentation.js?v=1"></script>
 <script src="assets/inf-lab/board.js?v=live1"></script>
+<script src="assets/board-formulas.js?v=1"></script>
+<script src="assets/board-functions.js?v=1"></script>
+<script src="assets/board-templates.js?v=1"></script>
+<script src="assets/board-template-editor.js?v=1"></script>
 <script src="assets/board-follow.js?v=1"></script>
 <script src="assets/teacher-files.js?v=1"></script>
 <script src="assets/board-media.js?v=1"></script>
@@ -244,7 +279,7 @@ function $(id){ return document.getElementById(id); }
 var cv = $('bdCanvas'), cx = cv.getContext('2d'), stage = $('bdStage'), dpr = 1;
 var studentView = window.createBoardFollow({
   canvas:cv, camera:function(){ return view; }, move:function(next){ view = next; draw(); },
-  busy:function(){ return act || editing || mathEd || linkEd || stage.hidden; },
+  busy:function(){ return act || editing || mathEd || linkEd || !$('bdGraph').hidden || stage.hidden; },
   toast:toast, send:send, bounds:bbox
 });
 var presentation = window.createBoardPresentation({
@@ -291,274 +326,11 @@ function fmtDate(s){ if (!s) return ''; var p = s.split('-'); return p[2] + '.' 
 function store(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 function load(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 
-var SERIF_LBL = '"Times New Roman",Georgia,serif';
-
-/* ── формулы ── */
-var MF = (function(){
-  var SERIF = '"Times New Roman","STIX Two Text",Georgia,serif', mc = document.createElement('canvas').getContext('2d');
-  var WORDS = {alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', lambda: 'λ', pi: 'π', phi: 'φ', varphi: 'φ', omega: 'ω', Omega: 'Ω',
-    sigma: 'σ', Sigma: 'Σ', theta: 'θ', rho: 'ρ', infty: '∞', inf: '∞', deg: '°', angle: '∠', perp: '⊥', approx: '≈', cdot: '·', times: '×', pm: '±'};
-  var FN = ['arcsin', 'arccos', 'arctg', 'arcctg', 'sin', 'cos', 'tg', 'ctg', 'tan', 'cot', 'log', 'lg', 'ln', 'lim', 'max', 'min', 'exp'];
-  var OPS2 = {'<=': '≤', '>=': '≥', '!=': '≠', '+-': '±', '->': '→', '=>': '⇒', '~~': '≈'};
-  function word(w, out){
-    var j = 0;
-    while (j < w.length) { var hit = null;
-      for (var L = w.length - j; L >= 2; L--) { var s = w.substr(j, L); if (s === 'sqrt' || s === 'root' || WORDS[s] || FN.indexOf(s) >= 0) { hit = s; break; } }
-      if (hit) { out.push(hit === 'sqrt' || hit === 'root' ? {k: 'cmd', v: hit} : FN.indexOf(hit) >= 0 ? {k: 'fn', v: hit} : {k: 'sym', v: WORDS[hit]}); j += hit.length; }
-      else { out.push({k: 'var', v: w[j]}); j++; } }
-  }
-  function tok(s){
-    var out = [], i = 0;
-    while (i < s.length) { var ch = s[i], rest = s.slice(i), m;
-      if (/\s/.test(ch)) { i++; continue; }
-      if (rest.indexOf('<=>') === 0) { out.push({k: 'op', v: '⇔'}); i += 3; continue; }
-      if (OPS2[rest.slice(0, 2)]) { out.push({k: 'op', v: OPS2[rest.slice(0, 2)]}); i += 2; continue; }
-      if ((m = /^[0-9]+([.,][0-9]+)?/.exec(rest))) { out.push({k: 'num', v: m[0].replace('.', ',')}); i += m[0].length; continue; }
-      if ((m = /^[A-Za-z]+/.exec(rest))) { if (m[0] === 'in' || m[0] === 'notin') out.push({k: 'op', v: m[0] === 'in' ? '∈' : '∉'}); else word(m[0], out); i += m[0].length; continue; }
-      if (ch === ';' || ch === ',') { out.push({k: 'pu', v: ch}); i++; continue; }
-      if ('()[]{}|'.indexOf(ch) >= 0) { out.push({k: 'br', v: ch}); i++; continue; }
-      if (ch === '/' || ch === '^' || ch === '_') { out.push({k: ch}); i++; continue; }
-      if (ch === '√') { out.push({k: 'cmd', v: 'sqrt'}); i++; continue; }
-      if (ch === '*') { out.push({k: 'op', v: '·'}); i++; continue; }
-      if (ch === '-' || ch === '−') { out.push({k: 'op', v: '−'}); i++; continue; }
-      if ('+=<>±·×:≤≥≠≈→⇒⇔∈∉⊂∪∩'.indexOf(ch) >= 0) { out.push({k: 'op', v: ch}); i++; continue; }
-      out.push({k: 'ch', v: ch}); i++; }
-    return out;
-  }
-  function parse(s){
-    var T = tok(String(s || '')), p = 0;
-    function strip(n){ return n && n.t === 'grp' && ((n.o === '(' && n.c === ')') || n.o === '') ? n.b : n; }
-    function expr(stop){ var items = [];
-      while (p < T.length) { var t = T[p];
-        if (t.k === 'br' && stop && (t.v === stop || (stop !== '|' && ')]}'.indexOf(t.v) >= 0))) break;
-        items.push(item()); }
-      return {t: 'row', ch: items}; }
-    function item(){ var a = scripted(); while (T[p] && T[p].k === '/') { p++; a = {t: 'frac', n: strip(a), d: strip(scripted())}; } return a; }
-    function arg(){ if (T[p] && T[p].k === 'op' && (T[p].v === '−' || T[p].v === '+')) { var o = T[p++]; return {t: 'row', ch: [{t: 'txt', s: o.v}, strip(primary())]}; } return strip(primary()); }
-    function scripted(){ var b = primary(), sub = null, sup = null;
-      for (var k = 0; k < 2; k++) { if (T[p] && T[p].k === '_' && !sub) { p++; sub = arg(); } else if (T[p] && T[p].k === '^' && !sup) { p++; sup = arg(); } }
-      return sub || sup ? {t: 'scr', b: b, sub: sub, sup: sup} : b; }
-    function primary(){
-      var t = T[p++]; if (!t) return {t: 'row', ch: []};
-      if (t.k === 'num') return {t: 'txt', s: t.v};
-      if (t.k === 'var') return {t: 'txt', s: t.v, it: 1};
-      if (t.k === 'sym') return {t: 'txt', s: t.v};
-      if (t.k === 'fn') return {t: 'txt', s: t.v, fn: 1};
-      if (t.k === 'op') return {t: 'op', s: t.v};
-      if (t.k === 'pu') return {t: 'pu', s: t.v};
-      if (t.k === 'cmd') { if (t.v === 'sqrt') return {t: 'sqrt', b: arg()}; var ix = strip(primary()); return {t: 'sqrt', idx: ix, b: strip(primary())}; }
-      if (t.k === 'br' && '([{|'.indexOf(t.v) >= 0) { var close = {'(': ')', '[': ']', '{': '}', '|': '|'}[t.v], r = expr(close), ok = T[p] && T[p].k === 'br' && T[p].v === close;
-        if (ok) p++; return {t: 'grp', o: t.v === '{' ? '' : t.v, c: t.v === '{' ? '' : ok ? close : '', b: r}; }
-      return {t: 'txt', s: t.v || t.k};
-    }
-    return expr(null);
-  }
-  function fnt(sz, it){ return (it ? 'italic ' : '') + '400 ' + sz.toFixed(2) + 'px ' + SERIF; }
-  function txt(s, sz, it){ mc.font = fnt(sz, it); var w = mc.measureText(s).width + (it ? sz * .05 : 0);
-    return {w: w, a: sz * .7, d: sz * .22, draw: function(c, x, y){ c.font = fnt(sz, it); c.fillText(s, x, y); }}; }
-  function br(c, ch, x, top, w, h, sz){
-    c.save(); c.lineWidth = Math.max(1, sz * .055); c.setLineDash([]); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
-    var xl = x + w * .3, xr = x + w * .7;
-    if (ch === '(') { c.moveTo(xr, top); c.quadraticCurveTo(xr - w * 1.05, top + h / 2, xr, top + h); }
-    else if (ch === ')') { c.moveTo(xl, top); c.quadraticCurveTo(xl + w * 1.05, top + h / 2, xl, top + h); }
-    else if (ch === '[') { c.moveTo(xr, top); c.lineTo(xl, top); c.lineTo(xl, top + h); c.lineTo(xr, top + h); }
-    else if (ch === ']') { c.moveTo(xl, top); c.lineTo(xr, top); c.lineTo(xr, top + h); c.lineTo(xl, top + h); }
-    else if (ch === '|') { c.moveTo(x + w / 2, top); c.lineTo(x + w / 2, top + h); }
-    c.stroke(); c.restore();
-  }
-  function lay(n, sz, lvl){
-    if (n.t === 'txt') return txt(n.s, sz, n.it);
-    if (n.t === 'pu') { var q = txt(n.s, sz); return {w: q.w + sz * .22, a: q.a, d: q.d, draw: q.draw}; }
-    if (n.t === 'op') { var o = txt(n.s, sz), sp = sz * .22; return {w: o.w + 2 * sp, a: o.a, d: o.d, draw: function(c, x, y){ o.draw(c, x + sp, y); }}; }
-    if (n.t === 'row') {
-      var bs = [];
-      n.ch.forEach(function(k, i){ var unary = k.t === 'op' && /[−+±]/.test(k.s) && (i === 0 || n.ch[i - 1].t === 'op'); bs.push(unary ? txt(k.s, sz) : lay(k, sz, lvl));
-        var isFn = (k.t === 'txt' && k.fn) || (k.t === 'scr' && k.b.t === 'txt' && k.b.fn), nx = n.ch[i + 1];
-        if (isFn && nx && nx.t !== 'grp' && nx.t !== 'op') bs.push({w: sz * .16, a: 0, d: 0, draw: function(){}}); });
-      if (!bs.length) return {w: sz * .55, a: sz * .62, d: sz * .05, draw: function(c, x, y){ c.save(); c.globalAlpha = .35; c.lineWidth = Math.max(1, sz * .04); c.setLineDash([sz * .08, sz * .08]); c.strokeRect(x + sz * .06, y - sz * .6, sz * .43, sz * .62); c.restore(); }};
-      var w = 0, a = 0, d = 0; bs.forEach(function(b){ w += b.w; a = Math.max(a, b.a); d = Math.max(d, b.d); });
-      return {w: w, a: a, d: d, draw: function(c, x, y){ var xx = x; bs.forEach(function(b){ b.draw(c, xx, y); xx += b.w; }); }};
-    }
-    if (n.t === 'grp') { var inner = lay(n.b, sz, lvl), h = inner.a + inner.d;
-      if (h <= sz * 1.12) { var ob = n.o ? txt(n.o, sz) : null, cb = n.c ? txt(n.c, sz) : null;
-        return {w: (ob ? ob.w : 0) + inner.w + (cb ? cb.w : 0), a: Math.max(inner.a, sz * .7), d: Math.max(inner.d, sz * .22), draw: function(c, x, y){
-          var xx = x; if (ob) { ob.draw(c, xx, y); xx += ob.w; } inner.draw(c, xx, y); xx += inner.w; if (cb) cb.draw(c, xx, y); }}; }
-      var bw = sz * .34, A = inner.a + sz * .06, D = inner.d + sz * .06;
-      return {w: (n.o ? bw : 0) + inner.w + (n.c ? bw : 0), a: A, d: D, draw: function(c, x, y){
-        if (n.o) br(c, n.o, x, y - A, bw, A + D, sz); inner.draw(c, x + (n.o ? bw : 0), y); if (n.c) br(c, n.c, x + (n.o ? bw : 0) + inner.w, y - A, bw, A + D, sz); }};
-    }
-    if (n.t === 'frac') { var s2 = lvl > 0 ? Math.max(sz * .82, 9) : sz, nb = lay(n.n, s2, lvl + 1), db = lay(n.d, s2, lvl + 1);
-      var ax = sz * .26, g = sz * .13, lw = Math.max(1, sz * .055), fw = Math.max(nb.w, db.w) + sz * .24, m = sz * .08;
-      return {w: fw + 2 * m, a: ax + g + nb.d + nb.a, d: g + db.a + db.d - ax, draw: function(c, x, y){ var bar = y - ax;
-        c.fillRect(x + m, bar - lw / 2, fw, lw); nb.draw(c, x + m + (fw - nb.w) / 2, bar - g - nb.d); db.draw(c, x + m + (fw - db.w) / 2, bar + g + db.a); }};
-    }
-    if (n.t === 'sqrt') { var bb = lay(n.b, sz, lvl), pad = sz * .12, rw = sz * .58, lw2 = Math.max(1, sz * .055), ib = n.idx ? lay(n.idx, sz * .55, lvl + 1) : null;
-      var off = ib ? Math.max(0, ib.w - rw * .45) : 0, A2 = bb.a + pad + lw2, D2 = bb.d + sz * .02;
-      return {w: off + rw + bb.w + sz * .12, a: A2 + lw2, d: D2, draw: function(c, x, y){ var x0 = x + off, top = y - A2, mid = y + D2 - (A2 + D2) * .42;
-        c.save(); c.lineWidth = lw2; c.lineJoin = 'round'; c.lineCap = 'round'; c.setLineDash([]); c.beginPath();
-        c.moveTo(x0 + rw * .02, mid + sz * .04); c.lineTo(x0 + rw * .24, mid - sz * .05); c.lineTo(x0 + rw * .55, y + D2); c.lineTo(x0 + rw, top); c.lineTo(x0 + rw + bb.w + sz * .1, top);
-        c.stroke(); c.restore(); if (ib) ib.draw(c, x0 + rw * .42 - ib.w, mid - sz * .2); bb.draw(c, x0 + rw + sz * .04, y); }};
-    }
-    if (n.t === 'scr') { var base = lay(n.b, sz, lvl), ss = Math.max(sz * .68, 8), up = n.sup ? lay(n.sup, ss, lvl + 1) : null, dn = n.sub ? lay(n.sub, ss, lvl + 1) : null;
-      var tall = base.a > sz * .9, sh = up ? Math.max(sz * .4, tall ? base.a - up.a * .45 : 0, up.d + sz * .25) : 0, sb = dn ? Math.max(sz * .2, tall ? base.d : 0, dn.a - sz * .45) : 0;
-      var gap = sz * .03;
-      return {w: base.w + gap + Math.max(up ? up.w : 0, dn ? dn.w : 0) + sz * .04, a: Math.max(base.a, up ? sh + up.a : 0), d: Math.max(base.d, dn ? sb + dn.d : 0), draw: function(c, x, y){
-        base.draw(c, x, y); if (up) up.draw(c, x + base.w + gap, y - sh); if (dn) dn.draw(c, x + base.w + gap, y + sb); }};
-    }
-    return txt('?', sz);
-  }
-  var cache = {}, n = 0;
-  function box(s, sz){ var k = sz + '|' + s; if (cache[k]) return cache[k]; if (++n > 600) { cache = {}; n = 0; }
-    var b; try { b = lay(parse(s), sz, 0); } catch (e) { b = txt(String(s), sz); } return (cache[k] = b); }
-  function draw(c, s, sz, x, top, color){ var b = box(s, sz); c.save(); c.setLineDash([]); c.fillStyle = c.strokeStyle = color || '#2B2440'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; b.draw(c, x, top + b.a); c.restore(); return b; }
-  function size(s, sz){ var b = box(s, sz); return {w: b.w, h: b.a + b.d, a: b.a}; }
-  return {parse: parse, size: size, draw: draw};
-})();
-
-
-/* ── графики функций: разбор формулы без eval ── */
-var FN = (function(){
-  var FUN = {sin: Math.sin, cos: Math.cos, tg: Math.tan, tan: Math.tan, ctg: function(t){ return 1 / Math.tan(t); }, cot: function(t){ return 1 / Math.tan(t); },
-    sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, lg: Math.log10, log: Math.log10, exp: Math.exp,
-    arcsin: Math.asin, arccos: Math.acos, arctg: Math.atan, arctan: Math.atan, cbrt: Math.cbrt};
-  var CONST = {pi: Math.PI, e: Math.E};
-  function norm(s){
-    s = String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
-      .replace(/[−–—]/g, '-').replace(/[·×∙]/g, '*').replace(/:/g, '/').replace(/,/g, '.')
-      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/∛/g, 'cbrt');
-    s = s.replace(/^(y|f\s*\(\s*x\s*\))\s*=\s*/, '');
-    return s;
-  }
-  function lex(s){
-    var t = [], i = 0;
-    while (i < s.length) { var c = s[i];
-      if (c === ' ') { i++; continue; }
-      if (/[0-9.]/.test(c)) { var j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; var v = parseFloat(s.slice(i, j)); if (isNaN(v)) throw 'число «' + s.slice(i, j) + '»'; t.push({k: 'n', v: v}); i = j; continue; }
-      if (/[a-zа-яё]/.test(c)) { var j2 = i; while (j2 < s.length && /[a-zа-яё]/.test(s[j2])) j2++; var w = s.slice(i, j2);
-        while (w.length) { var hit = null; ['arcsin', 'arccos', 'arctan', 'arctg', 'sqrt', 'cbrt', 'sin', 'cos', 'tan', 'ctg', 'cot', 'abs', 'exp', 'log', 'tg', 'ln', 'lg', 'pi', 'x', 'e'].some(function(k){ if (w.indexOf(k) === 0) { hit = k; return true; } });
-          if (!hit) throw 'непонятное «' + w + '»'; t.push(FUN[hit] ? {k: 'f', v: hit} : {k: 'id', v: hit}); w = w.slice(hit.length); }
-        i = j2; continue; }
-      if ('+-*/^()|_'.indexOf(c) >= 0) { t.push({k: c}); i++; continue; }
-      throw 'символ «' + c + '»';
-    }
-    return t;
-  }
-  function parse(src){
-    var t = lex(norm(src)), p = 0, absD = 0;
-    function peek(){ return t[p]; } function eat(k){ var x = t[p]; if (!x || x.k !== k) throw 'ожидалось «' + k + '»'; p++; return x; }
-    function startsAtom(x){ return x && (x.k === 'n' || x.k === 'id' || x.k === 'f' || x.k === '(' || (x.k === '|' && absD === 0)); }
-    function bin(op, l, r){ return op === '+' ? function(v){ return l(v) + r(v); } : op === '-' ? function(v){ return l(v) - r(v); }
-      : op === '*' ? function(v){ return l(v) * r(v); } : function(v){ return l(v) / r(v); }; }
-    function expr(){ var a = term(); while (peek() && (peek().k === '+' || peek().k === '-')) { var op = t[p++].k; a = bin(op, a, term()); } return a; }
-    function term(){ var a = unary(); for (;;) { var x = peek();
-      if (x && (x.k === '*' || x.k === '/')) { p++; a = bin(x.k, a, unary()); continue; }
-      if (startsAtom(x)) { a = bin('*', a, power()); continue; }
-      return a; } }
-    function unary(){ var x = peek(); if (x && (x.k === '-' || x.k === '+')) { p++; var a = unary(); return x.k === '-' ? function(v){ return -a(v); } : a; } return power(); }
-    function power(){ var a = atom(); if (peek() && peek().k === '^') { p++; var b = unary(), l = a;
-        return function(v){ var base = l(v), ex = b(v); if (base < 0 && Math.abs(ex - Math.round(ex)) > 1e-12) { var q = 1 / ex, qi = Math.round(q);
-          if (Math.abs(q - qi) < 1e-9 && qi % 2) return -Math.pow(-base, ex); return NaN; } return Math.pow(base, ex); }; } return a; }
-    function atom(){ var x = t[p++]; if (!x) throw 'формула оборвалась';
-      if (x.k === 'n') { var v = x.v; return function(){ return v; }; }
-      if (x.k === 'id') { if (x.v === 'x') return function(v){ return v; }; var c = CONST[x.v]; return function(){ return c; }; }
-      if (x.k === '(') { var e = expr(); eat(')'); return e; }
-      if (x.k === '|') { absD++; var e2 = expr(); absD--; eat('|'); return function(v){ return Math.abs(e2(v)); }; }
-      if (x.k === 'f') { var f = FUN[x.v];
-        if (x.v === 'log' && peek() && peek().k === '_') { p++; var bt = t[p++]; if (!bt || bt.k !== 'n') throw 'после log_ нужно основание'; var bs = bt.v, ar = power();
-          return function(v){ return Math.log(ar(v)) / Math.log(bs); }; }
-        var arg = power(); return function(v){ return f(arg(v)); }; }
-      throw 'лишний знак «' + x.k + '»'; }
-    var res = expr(); if (p < t.length) throw 'лишнее в конце: «' + (t[p].v || t[p].k) + '»';
-    return res;
-  }
-  var cache = {};
-  function compile(s){ var k = String(s); if (cache[k]) return cache[k]; var out;
-    try { var f = parse(s); f(0.5); out = {f: f}; } catch (e) { out = {err: typeof e === 'string' ? e : 'не получилось разобрать'}; } return (cache[k] = out); }
-  function pretty(s){ return 'y = ' + norm(s).replace(/\*/g, '·'); }
-  return {compile: compile, pretty: pretty};
-})();
-var GRAPH_C = ['#3E6FD8', '#D0563B', '#2F8A66'];
-function drawGraphs(c, e, G){
-  var o = e.o || {}, fs = o.f || []; if (!fs.length) return;
-  c.save(); c.beginPath(); c.rect(e.x, e.y, e.ww, e.hh); c.clip(); c.lineJoin = 'round'; c.lineCap = 'round';
-  var n = Math.max(400, Math.round(e.ww * 1.5)), lim = (o.y1 - o.y0) * 4;
-  fs.forEach(function(g, gi){ var r = FN.compile(g.s); if (r.err) return;
-    c.strokeStyle = GRAPH_C[gi % 3]; c.lineWidth = Math.max(2, Math.min(G.ux, G.uy) * .07); c.beginPath(); var pen = false, py = null;
-    for (var i = 0; i <= n; i++) { var x = o.x0 + (o.x1 - o.x0) * i / n, y = r.f(x);
-      if (!isFinite(y) || Math.abs(y) > 1e6) { pen = false; py = null; continue; }
-      var yc = Math.max(o.y0 - lim, Math.min(o.y1 + lim, y));
-      if (pen && py !== null && Math.abs(yc - py) > (o.y1 - o.y0) * 1.5) pen = false;
-      if (pen) c.lineTo(G.X(x), G.Y(yc)); else c.moveTo(G.X(x), G.Y(yc)); pen = true; py = yc; }
-    c.stroke(); });
-  c.restore();
-  var fsz = Math.max(13, Math.min(22, Math.min(G.ux, G.uy) * .45)), lx = e.x + fsz * .5, ly = e.y + fsz * .4;
-  fs.forEach(function(g, gi){ var r = FN.compile(g.s), lab = r.err ? 'не понял: ' + g.s : FN.pretty(g.s), sz = MF.size(lab, fsz);
-    c.save(); c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(lx - 4, ly - 2, sz.w + fsz * 1.6, sz.h + 4);
-    c.fillStyle = GRAPH_C[gi % 3]; c.fillRect(lx, ly + sz.h / 2 - 2, fsz * .9, 4); c.restore();
-    MF.draw(c, lab, fsz, lx + fsz * 1.2, ly, r.err ? '#C0392B' : GRAPH_C[gi % 3]); ly += sz.h + fsz * .35; });
-}
-
-/* ── шаблоны: координатная плоскость, числовая прямая, тригонометрический круг ── */
-function radLabel(deg){ var g = function(a, b){ return b ? g(b, a % b) : a; }, q = 180 / g(deg, 180), p = deg / g(deg, 180);
-  if (deg === 0) return '0'; var s = (p === 1 ? '' : p) + 'π'; return q === 1 ? s : (p === 1 ? 'π/' + q : '(' + s + ')/' + q); }
-var UNIT_ANG = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
-function arrowHead(c, x, y, ang, L){ c.beginPath(); c.moveTo(x, y); c.lineTo(x - L * Math.cos(ang - .4), y - L * Math.sin(ang - .4)); c.lineTo(x - L * Math.cos(ang + .4), y - L * Math.sin(ang + .4)); c.closePath(); c.fill(); }
-function tplGeom(e){
-  var o = e.o || {};
-  if (e.kind === 'coord') { var ux = e.ww / (o.x1 - o.x0), uy = e.hh / (o.y1 - o.y0);
-    return {ux: ux, uy: uy, X: function(v){ return e.x + (v - o.x0) * ux; }, Y: function(v){ return e.y + (o.y1 - v) * uy; }}; }
-  if (e.kind === 'numline') { var u = e.ww / (o.b - o.a + 1); return {u: u, X: function(v){ return e.x + (v - o.a + .5) * u; }, Y: e.y + e.hh * .42}; }
-  var R = e.ww * .34; return {R: R, cx: e.x + e.ww / 2, cy: e.y + e.hh / 2};
-}
-function drawTpl(c, e){
-  var o = e.o || {}, G = tplGeom(e), ink = '#2B2440', sf = SERIF_LBL;
-  c.save(); c.setLineDash([]); c.lineCap = 'butt'; c.fillStyle = ink; c.strokeStyle = ink; c.textBaseline = 'alphabetic';
-  if (e.kind === 'coord') {
-    var u = Math.min(G.ux, G.uy), fs = Math.max(11, Math.min(20, u * .42)), stepN = u < 22 ? (u < 12 ? 5 : 2) : 1;
-    c.strokeStyle = '#C9D7EA'; c.lineWidth = 1; c.beginPath();
-    for (var i = o.x0; i <= o.x1; i++) { c.moveTo(G.X(i), e.y); c.lineTo(G.X(i), e.y + e.hh); }
-    for (var j = o.y0; j <= o.y1; j++) { c.moveTo(e.x, G.Y(j)); c.lineTo(e.x + e.ww, G.Y(j)); } c.stroke();
-    c.strokeStyle = ink; c.lineWidth = 1.6; var ox = G.X(0), oy = G.Y(0), L = Math.max(8, Math.min(13, u * .3));
-    c.beginPath(); c.moveTo(e.x, oy); c.lineTo(e.x + e.ww + L * .3, oy); c.moveTo(ox, e.y + e.hh); c.lineTo(ox, e.y - L * .3); c.stroke();
-    arrowHead(c, e.x + e.ww + L, oy, 0, L); arrowHead(c, ox, e.y - L, -Math.PI / 2, L);
-    c.font = 'italic 400 ' + (fs * 1.15) + 'px ' + sf; c.fillText('x', e.x + e.ww + L * .2, oy + fs * 1.25); c.fillText('y', ox + fs * .45, e.y - L * .2);
-    c.font = '400 ' + fs + 'px ' + sf; c.textAlign = 'right'; c.fillText('0', ox - fs * .25, oy + fs * 1.05); c.lineWidth = 1.4;
-    for (var a = o.x0; a <= o.x1; a++) { if (!a) continue; c.beginPath(); c.moveTo(G.X(a), oy - 3); c.lineTo(G.X(a), oy + 3); c.stroke();
-      if ((o.n && a % stepN === 0 && a < o.x1) || a === 1) { c.textAlign = 'center'; c.fillText(a < 0 ? '−' + (-a) : String(a), G.X(a), oy + fs * 1.05); } }
-    for (var b = o.y0; b <= o.y1; b++) { if (!b) continue; c.beginPath(); c.moveTo(ox - 3, G.Y(b)); c.lineTo(ox + 3, G.Y(b)); c.stroke();
-      if ((o.n && b % stepN === 0 && b < o.y1) || b === 1) { c.textAlign = 'right'; c.fillText(b < 0 ? '−' + (-b) : String(b), ox - fs * .3, G.Y(b) + fs * .35); } }
-    drawGraphs(c, e, G);
-  } else if (e.kind === 'numline') {
-    var fs2 = Math.max(12, Math.min(20, G.u * .45)), L2 = 12, every = Math.max(1, Math.ceil(fs2 * 1.6 / G.u)); c.lineWidth = 1.8;
-    c.beginPath(); c.moveTo(e.x, G.Y); c.lineTo(e.x + e.ww - 2, G.Y); c.stroke(); arrowHead(c, e.x + e.ww + L2 * .4, G.Y, 0, L2);
-    c.font = '400 ' + fs2 + 'px ' + sf; c.textAlign = 'center'; c.lineWidth = 1.5;
-    for (var v = o.a; v <= o.b; v++) { c.beginPath(); c.moveTo(G.X(v), G.Y - 6); c.lineTo(G.X(v), G.Y + 6); c.stroke();
-      if ((v - o.a) % every === 0 || v === 0) c.fillText(v < 0 ? '−' + (-v) : String(v), G.X(v), G.Y + 6 + fs2 * 1.05); }
-    c.font = 'italic 400 ' + (fs2 * 1.15) + 'px ' + sf; c.fillText('x', e.x + e.ww, G.Y - 10);
-  } else {
-    var R = G.R, cx0 = G.cx, cy0 = G.cy, ext = e.ww * .46, fs3 = Math.max(11, Math.min(22, e.ww * .036)), L3 = Math.max(9, e.ww * .022);
-    c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx0 - ext, cy0); c.lineTo(cx0 + ext, cy0); c.moveTo(cx0, cy0 + ext); c.lineTo(cx0, cy0 - ext); c.stroke();
-    arrowHead(c, cx0 + ext + L3 * .6, cy0, 0, L3); arrowHead(c, cx0, cy0 - ext - L3 * .6, -Math.PI / 2, L3);
-    c.font = 'italic 400 ' + (fs3 * 1.15) + 'px ' + sf; c.fillText('x', cx0 + ext - fs3 * .2, cy0 + fs3 * 1.4); c.fillText('y', cx0 - fs3 * 1.1, cy0 - ext + fs3 * .2);
-    c.lineWidth = 2; c.strokeStyle = '#3E6FD8'; c.beginPath(); c.arc(cx0, cy0, R, 0, Math.PI * 2); c.stroke();
-    c.font = '400 ' + fs3 + 'px ' + sf; c.textAlign = 'right'; c.fillText('0', cx0 - fs3 * .3, cy0 + fs3 * 1.1);
-    UNIT_ANG.forEach(function(d){ var t = d * Math.PI / 180, px = cx0 + R * Math.cos(t), py = cy0 - R * Math.sin(t);
-      c.fillStyle = ink; c.beginPath(); c.arc(px, py, Math.max(2.5, e.ww * .006), 0, Math.PI * 2); c.fill();
-      if (o.m === 'none') return; var lw = o.m === 'rad' ? MF.size(radLabel(d), fs3) : {w: fs3 * (String(d).length * .5 + .4), h: fs3};
-      var lr = R + fs3 * .55 + .5 * (Math.abs(Math.cos(t)) * lw.w + Math.abs(Math.sin(t)) * lw.h), lx = cx0 + lr * Math.cos(t), ly = cy0 - lr * Math.sin(t);
-      if (d % 180 === 0) ly -= lw.h * .55; else if (d % 90 === 0) lx += lw.w * .5 + fs3 * .35;
-      if (o.m === 'deg') { c.textAlign = 'center'; c.fillText(d + '°', lx, ly + fs3 * .35); }
-      else { var sz = MF.size(radLabel(d), fs3); MF.draw(c, radLabel(d), fs3, lx - sz.w / 2, ly - sz.h / 2, ink); } });
-  }
-  c.restore();
-}
-function tplAnchors(e){
-  var o = e.o || {}, G = tplGeom(e), out = [];
-  if (e.kind === 'coord') { for (var i = o.x0; i <= o.x1; i++) for (var j = o.y0; j <= o.y1; j++) out.push([G.X(i), G.Y(j)]); }
-  else if (e.kind === 'numline') { for (var v = o.a; v <= o.b; v++) out.push([G.X(v), G.Y]); }
-  else { out.push([G.cx, G.cy]); UNIT_ANG.forEach(function(d){ var t = d * Math.PI / 180; out.push([G.cx + G.R * Math.cos(t), G.cy - G.R * Math.sin(t)]); }); }
-  return out;
-}
+var MF = window.EDU_BOARD_FORMULAS, templates = window.EDU_BOARD_TEMPLATES;
+var templateEditor = window.createBoardTemplateEditor({
+  templates:templates, stage:stage, find:find, insert:insertTpl, closePops:closePops,
+  update:function(previous,next){ commit({k:'upd',els:[next]}, {k:'upd',els:[previous]}); }
+});
 
 /* ── размеры и отрисовка ── */
 function layout(){
@@ -618,7 +390,7 @@ function drawEl(c, e){
     c.beginPath(); c.moveTo(ax - q, ay + q); c.lineTo(ax + q, ay - q); c.moveTo(ax - q * .2, ay - q); c.lineTo(ax + q, ay - q); c.lineTo(ax + q, ay + q * .2); c.stroke();
     c.fillStyle = col; c.font = '700 ' + LFS + 'px ' + FONT; c.textBaseline = 'middle'; c.fillText(linkLabel(e), e.x + 16, ay + 1);
     c.fillRect(e.x + 16, ay + LFS * .62, ls.tw, 1.5); }
-  else if (e.t === 'tpl') { drawTpl(c, e); }
+  else if (e.t === 'tpl') { templates.draw(c, e); }
   else if (e.t === 'img') { var o = imgFor(e.src);
     if (o.ok) c.drawImage(o.img, e.x, e.y, e.ww, e.hh);
     else { c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = '#B7AFC9'; c.strokeRect(e.x, e.y, e.ww, e.hh);
@@ -919,11 +691,11 @@ function hit(e, p){
   var bb = bbox(e); return p.x >= bb[0] - 4 && p.x <= bb[2] + 4 && p.y >= bb[1] - 4 && p.y <= bb[3] + 4;
 }
 function topHit(p, noTpl){ for (var i = els.length - 1; i >= 0; i--) if (!(noTpl && els[i].t === 'tpl') && hit(els[i], p)) return els[i]; return null; }
-function anchors(e){ if (e.t === 'pt') return [[e.x, e.y]]; if (e.t === 'line') return [[e.x1, e.y1], [e.x2, e.y2]]; if (e.t === 'circ') return [[e.cx, e.cy]];
-  if (e.t === 'rect') return [[e.x, e.y], [e.x + e.ww, e.y], [e.x, e.y + e.hh], [e.x + e.ww, e.y + e.hh]]; if (e.t === 'tpl') return tplAnchors(e); return []; }
+function anchors(e,p){ if (e.t === 'pt') return [[e.x, e.y]]; if (e.t === 'line') return [[e.x1, e.y1], [e.x2, e.y2]]; if (e.t === 'circ') return [[e.cx, e.cy]];
+  if (e.t === 'rect') return [[e.x, e.y], [e.x + e.ww, e.y], [e.x, e.y + e.hh], [e.x + e.ww, e.y + e.hh]]; if (e.t === 'tpl') return templates.snapCandidates(e,p); return []; }
 function snap(p, skip){
   var best = null, bd = 10 / view.z;
-  els.forEach(function(e){ if (e.id === skip) return; anchors(e).forEach(function(a){ var d = Math.hypot(a[0] - p.x, a[1] - p.y); if (d < bd) { bd = d; best = {x: a[0], y: a[1]}; } }); });
+  els.forEach(function(e){ if (e.id === skip) return; anchors(e,p).forEach(function(a){ var d = Math.hypot(a[0] - p.x, a[1] - p.y); if (d < bd) { bd = d; best = {x: a[0], y: a[1]}; } }); });
   if (!best && bg === 'grid') { var g = {x: Math.round(p.x / 24) * 24, y: Math.round(p.y / 24) * 24}; if (Math.hypot(g.x - p.x, g.y - p.y) < 5 / view.z) best = g; }
   snapMark = best; return best || p;
 }
@@ -1109,75 +881,17 @@ $('bdMath').querySelector('.bd-mbtns').addEventListener('click', function(ev){ v
   var caret = s + at + picked.length; inp.selectionStart = inp.selectionEnd = caret; inp.focus(); mathPreview(); });
 
 /* ── шаблоны ── */
-function tplPreview(cnv, el){ var w = cnv.clientWidth || 220, h = cnv.clientHeight || 150, k = 2; cnv.width = w * k; cnv.height = h * k;
-  var g = cnv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h);
-  var s = Math.min((w - 30) / el.ww, (h - 30) / el.hh); g.translate((w - el.ww * s) / 2, (h - el.hh * s) / 2); g.scale(s, s); drawTpl(g, Object.assign({}, el, {x: 0, y: 0})); }
-function intv(id, d){ var v = parseInt($(id).value, 10); return isNaN(v) ? d : v; }
-function tplEl(kind){
-  if (kind === 'coord') { var x0 = intv('tcX0', -6), x1 = intv('tcX1', 6), y0 = intv('tcY0', -5), y1 = intv('tcY1', 5);
-    if (!(x0 < 0 && x1 > 0 && y0 < 0 && y1 > 0)) return {err: 'Начало координат должно быть внутри: x и y — от отрицательного числа до положительного'};
-    var span = Math.max(x1 - x0, y1 - y0); if (span > 40) return {err: 'Слишком большой диапазон: не больше 40 клеток по каждой оси'};
-    var u = span <= 14 ? 48 : span <= 28 ? 24 : 12, gf = graphList($('tcF') ? $('tcF').value : ''); if (gf.err) return gf;
-    var oo = {x0: x0, x1: x1, y0: y0, y1: y1, n: $('tcN').checked ? 1 : 0}; if (gf.f.length) oo.f = gf.f;
-    return {t: 'tpl', kind: 'coord', ww: (x1 - x0) * u, hh: (y1 - y0) * u, o: oo}; }
-  if (kind === 'numline') { var a = intv('tnA', -5), b = intv('tnB', 5); if (b <= a) return {err: '«До» должно быть больше, чем «от»'};
-    if (b - a > 40) return {err: 'Слишком длинная прямая: не больше 40 делений'}; var un = b - a <= 16 ? 48 : 24;
-    return {t: 'tpl', kind: 'numline', ww: (b - a + 1) * un, hh: 72, o: {a: a, b: b}}; }
-  return {t: 'tpl', kind: 'unit', ww: 480, hh: 480, o: {m: $('tuM').value}};
-}
-function graphList(txt){
-  var list = String(txt || '').split(/[;\n]/).map(function(x){ return x.trim(); }).filter(Boolean);
-  if (list.length > 3) return {err: 'Не больше трёх графиков на одной плоскости'};
-  for (var i = 0; i < list.length; i++) { var r = FN.compile(list[i]); if (r.err) return {err: 'В формуле «' + list[i] + '»: ' + r.err}; if (list[i].length > 80) return {err: 'Слишком длинная формула'}; }
-  return {f: list.map(function(x){ return {s: x}; })};
-}
-var graphEd = null;
 function openGraphEd(e){
-  if (editing) commitText(); if (mathEd) commitMath(); closePops(); closeLinkEd(); graphEd = e; var box = $('bdGraph');
-  $('bdGraphF').value = ((e.o && e.o.f) || []).map(function(g){ return g.s; }).join('\n'); $('bdGraphErr').hidden = true; box.hidden = false;
-  var sx = (e.x - view.x) * view.z, sy = (e.y - view.y) * view.z;
-  box.style.left = Math.max(8, Math.min(stage.clientWidth - box.offsetWidth - 8, sx)) + 'px'; box.style.top = Math.max(8, Math.min(stage.clientHeight - box.offsetHeight - 8, sy)) + 'px';
-  $('bdGraphF').focus();
+  if (editing) commitText();
+  if (mathEd) commitMath();
+  closePops(); closeLinkEd();
+  templateEditor.open(e, {x:(e.x-view.x)*view.z, right:(e.x+e.ww-view.x)*view.z, y:(e.y-view.y)*view.z});
 }
-function closeGraphEd(){ graphEd = null; $('bdGraph').hidden = true; }
-function commitGraphEd(){
-  if (!graphEd) return; var g = graphList($('bdGraphF').value); if (g.err) { $('bdGraphErr').textContent = g.err; $('bdGraphErr').hidden = false; return; }
-  var e = graphEd, n = clone(e); n.o = Object.assign({}, e.o); if (g.f.length) n.o.f = g.f; else delete n.o.f; closeGraphEd();
-  commit({k: 'upd', els: [n]}, {k: 'upd', els: [e]}); draw();
-}
-$('bdGraphOk').addEventListener('click', commitGraphEd); $('bdGraphX').addEventListener('click', closeGraphEd);
-$('bdGraphF').addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commitGraphEd(); } else if (ev.key === 'Escape') { ev.preventDefault(); closeGraphEd(); } ev.stopPropagation(); });
-function renderTpl(){
-  var f = $('bdTpl'); if (!f.dataset.done) { f.dataset.done = 1;
-    f.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font:900 18px var(--f-head)">Шаблоны</b><button type="button" class="bd-t ghost" data-x>Закрыть</button></div>' +
-      '<p class="muted" style="margin:6px 0 0;font-size:13px">Шаблон встаёт по центру экрана. Точки и отрезки сами примагничиваются к узлам сетки и отметкам. Размер — уголок справа внизу, удалить — Delete.</p><div class="bd-tpls">' +
-      '<div class="bd-tpl"><canvas data-pv="coord"></canvas><h4>Координатная плоскость</h4>' +
-        '<div class="tf">x от <input type="number" id="tcX0" value="-6"> до <input type="number" id="tcX1" value="6"></div>' +
-        '<div class="tf">y от <input type="number" id="tcY0" value="-5"> до <input type="number" id="tcY1" value="5"></div>' +
-        '<label class="tf"><input type="checkbox" id="tcN"> числа на осях</label>' +
-        '<div class="tf" style="display:block">график y = <input type="text" id="tcF" placeholder="x^2 − 4x + 3" style="width:100%;margin-top:4px" spellcheck="false" autocomplete="off"></div>' +
-        '<p class="muted" style="margin:2px 0 6px;font-size:12px">можно несколько через «;» · двойной клик по плоскости на доске — изменить графики</p>' +
-        '<button type="button" class="bd-t dark" data-tpl="coord">Вставить</button></div>' +
-      '<div class="bd-tpl"><canvas data-pv="numline"></canvas><h4>Числовая прямая</h4>' +
-        '<div class="tf">от <input type="number" id="tnA" value="-5"> до <input type="number" id="tnB" value="5"></div><button type="button" class="bd-t dark" data-tpl="numline">Вставить</button></div>' +
-      '<div class="bd-tpl"><canvas data-pv="unit"></canvas><h4>Тригонометрический круг</h4>' +
-        '<div class="tf">Подписи <select id="tuM"><option value="rad">радианы</option><option value="deg">градусы</option><option value="none">без подписей</option></select></div>' +
-        '<button type="button" class="bd-t dark" data-tpl="unit">Вставить</button></div></div>';
-    f.addEventListener('input', function(){ previews(); }); f.addEventListener('change', function(){ previews(); });
-    f.addEventListener('click', function(ev){ ev.stopPropagation(); if (ev.target.closest('[data-x]')) { closePops(); return; } var b = ev.target.closest('[data-tpl]'); if (b) insertTpl(b.dataset.tpl); });
-  }
-  previews();
-}
-function previews(){ document.querySelectorAll('#bdTpl [data-pv]').forEach(function(cnv){ var el = tplEl(cnv.dataset.pv); var g = cnv.getContext('2d');
-  if (el.err) { cnv.width = cnv.width; g.fillStyle = '#C0563B'; g.font = '600 12px ' + FONT; g.fillText('проверьте числа', 10, 20); return; } tplPreview(cnv, el); }); }
-function insertTpl(kind){
-  var el = tplEl(kind); if (el.err) { toast(el.err); return; }
+function insertTpl(el){
   var c = centerWorld(); el.id = nid(); el.by = me.uid; el.x = Math.round((c.x - el.ww / 2) / 24) * 24; el.y = Math.round((c.y - el.hh / 2) / 24) * 24;
   closePops(); commit({k: 'add', els: [el]}, {k: 'del', ids: [el.id]}); setTool('select'); sel = el.id;
   if (el.ww * view.z > cv.clientWidth - 40 || el.hh * view.z > cv.clientHeight - 40) showArea(el.x - 30, el.y - 30, el.ww + 60, el.hh + 60); draw();
 }
-$('bdTplBtn').addEventListener('click', function(ev){ ev.stopPropagation(); var f = $('bdTpl'); if (!f.hidden) { f.hidden = true; return; } closePops(); f.hidden = false; renderTpl(); });
-
 /* ── размещение выбранного задания ── */
 function insertTask(blocks, figure){
   if (!isT || !board) return;
@@ -1425,6 +1139,7 @@ async function openBoard(id){
   linkedPupil = pupil?.user_id;
   if (taskPicker) taskPicker.reset(pupil);
   studentView.reset({teacher:isT, pupil:pupilSession, pupilId:linkedPupil, tab:tabId});
+  templateEditor.reset(); closeMath(); closeText(); closeLinkEd();
   presentation.reset(); pyBoard.reset(); lastSlide = null; nextBtn(); undoS = []; redoS = []; sel = null; drafts = {}; cursors = {}; $('bdCursors').innerHTML = ''; btns(); dirty = false; status();
   document.body.classList.add('board-open'); $('bdTitle').textContent = b.title; $('bdEmpty').hidden = true; $('bdBar').hidden = false; stage.hidden = false; $('bdShow').hidden = !isT;
   var u = new URL(location.href); u.searchParams.set('b', b.id); u.searchParams.delete('s'); history.replaceState(null, '', u);
@@ -1466,7 +1181,7 @@ async function checkNew(){
 checkNew.seen = {};
 window.addEventListener('pointerup', function(){ if (!act) finishSyncView(); });
 window.addEventListener('keyup', function(){ if (!editing && !mathEd && !linkEd) finishSyncView(); });
-window.__board = {flush:save,pending:function(){ return !!(sync && sync.dirty()); },els: function(){ return els; }, board: function(){ return board; }, view: function(){ return view; }, exp: function(){ return exportPng(); }, mf: MF, tplAnchors: tplAnchors, imgOk: function(src){ return !!(imgs[src] && imgs[src].ok); }};   // для автотестов
+window.__board = {flush:save,pending:function(){ return !!(sync && sync.dirty()); },els: function(){ return els; }, board: function(){ return board; }, view: function(){ return view; }, exp: function(){ return exportPng(); }, mf: MF, tplAnchors: templates.anchors, imgOk: function(src){ return !!(imgs[src] && imgs[src].ok); }};   // для автотестов
 
 K.state.then(async function(st){
   if (!st || !st.session || !K.sb) return; sb = K.sb; document.body.classList.add('board-page');

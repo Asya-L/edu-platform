@@ -1,0 +1,18 @@
+.bd-tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin-top:12px}
+.bd-tpl{display:flex;flex-direction:column;gap:8px;min-width:0;border:1.5px solid var(--edge);border-radius:14px;padding:12px;background:white}
+.bd-tpl canvas,#bdGraphPv{display:block;width:100%;height:150px;background:#FBFAFE;border-radius:10px}
+.bd-tpl h4{margin:0;font:900 15px var(--f-head)}
+.bd-tpl .tf{display:flex;gap:6px;align-items:center;font:700 13.5px var(--f-body);margin:0}
+.bd-tpl .tf input[type=number]{width:64px;min-width:0;padding:5px 7px}
+.bd-tpl .tf input[type=checkbox]{width:auto}
+.bd-tpl .tf select{width:auto;flex:1}
+.bd-tpl .bd-t{margin-top:auto;align-self:start;padding:9px 18px}
+.bd-tpl .bd-mhint,.bd-tpl label[for]{margin:0}
+.bd-tpl .bd-mhint,#bdGraphErr{font-size:13px}
+.bd-tpl [role=status],#bdGraphErr{color:#A03329;overflow-wrap:anywhere}
+.bd-tpl .bd-t:disabled,#bdGraphOk:disabled{opacity:.5;cursor:default}
+#bdGraph{max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#bdGraph textarea{width:100%;font:500 16px var(--f-body);border:1.5px solid var(--edge);border-radius:10px;padding:8px 10px;resize:vertical}
+#bdGraph.has-error textarea{border-color:#A03329}
+#bdGraphPv{height:clamp(100px,20vh,188px)}
+#bdGraph .bd-row{margin-top:8px}
