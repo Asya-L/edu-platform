@@ -97,6 +97,9 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 .bd-choose em.last{background:var(--lav);color:var(--lav-d)}
 .bd-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:var(--sh-sm)}
 .bd-banner button{border:0;border-radius:999px;padding:6px 12px;font:800 13px var(--f-body);cursor:pointer;background:var(--butter);color:var(--ink)}
+#bdMedia{position:absolute;bottom:12px;left:12px;z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;font:700 13px/1.35 var(--f-body);cursor:default}
+#bdMedia[hidden],#bdMedia:not([hidden])~.bd-hint{display:none}
+#bdMedia button{padding:6px 12px;background:var(--butter);color:var(--ink)}
 .bd-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;z-index:40}
 .bd-hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--ink-soft);background:rgba(255,255,255,.85);border-radius:8px;padding:3px 8px;pointer-events:none}
 .bd-math{position:absolute;z-index:7;width:min(420px,calc(100% - 20px));background:var(--paper);border:1.5px solid var(--lav-d);border-radius:14px;padding:10px;box-shadow:0 14px 34px rgba(43,36,64,.2)}
@@ -196,6 +199,11 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
       <p class="bd-mhint">Пишите как в калькуляторе: дробь <b>a/b</b> или <b>(x+1)/(x−1)</b>, корень <b>sqrt(x)</b>, степень <b>x^2</b>, индекс <b>a_1</b>, <b>pi</b> → π, <b>&lt;=</b> → ≤. Enter — готово.</p>
     </div>
     <div class="bd-banner" id="bdBanner" hidden></div>
+    <div id="bdMedia" hidden>
+      <span role="status" id="bdMediaText"></span>
+      <button type="button" class="bd-t" id="bdMediaRetry" hidden>Повторить</button>
+      <button type="button" class="bd-t" id="bdMediaCancel" hidden>Отменить</button>
+    </div>
     <div class="bd-hint" id="bdHint">Колесо — двигать лист · Ctrl + колесо — масштаб · Shift — ровный угол</div>
   </div>
   <aside id="bdPyPanel" hidden aria-label="Редактор Python">
@@ -261,6 +269,8 @@ body.board-open{overflow:hidden} body.board-open .top{display:none}
 <script src="assets/teacher-files.js?v=1"></script>
 <script src="assets/board-media.js?v=1"></script>
 <script src="assets/board-library.js?v=1"></script>
+<script src="assets/board-images.js?v=1"></script>
+<script src="assets/board-export.js?v=1"></script>
 <script src="assets/board-tasks.js?v=1"></script>
 <script>
 (function(){
@@ -274,7 +284,7 @@ var sync = null, openTicket = 0, pendingView = null, saveStatus = 'saved';
 var syncClientId;
 try { syncClientId = sessionStorage.getItem('edu.board.client'); if (!syncClientId) { syncClientId = crypto.randomUUID(); sessionStorage.setItem('edu.board.client',syncClientId); } } catch(e) { syncClientId = crypto.randomUUID(); }
 function draftStorage(){ try { return localStorage; } catch(e) { return {getItem:function(){ throw e; },setItem:function(){ throw e; },removeItem:function(){ throw e; }}; } }
-var tries = 0, retryT = null, imgs = {}, toSign = {}, signT = null, spaceDown = false, editing = null, lastCur = 0, lastDraft = 0;
+var tries = 0, retryT = null, images = null, spaceDown = false, editing = null, lastCur = 0, lastDraft = 0;
 function $(id){ return document.getElementById(id); }
 var cv = $('bdCanvas'), cx = cv.getContext('2d'), stage = $('bdStage'), dpr = 1;
 var studentView = window.createBoardFollow({
@@ -344,17 +354,18 @@ function W(){ return cv.width / dpr / view.z; } function H(){ return cv.height /
 function render(){
   queued = false; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
   var k = dpr * view.z; cx.setTransform(k, 0, 0, k, -view.x * k, -view.y * k);
-  drawBg(cx, view.x, view.y, W(), H(), view.z);
+  drawBg(cx, view.x, view.y, W(), H(), view.z, bg);
   els.forEach(function(e){ drawEl(cx, e); });
   Object.keys(drafts).forEach(function(k){ if (drafts[k]) drawEl(cx, drafts[k]); });
   if (cur) drawEl(cx, cur);
+  mediaStatus();
   drawSel(); drawSnap(); drawLasers(); placeCursors(); placeLinks(); pyBoard.place(els, view); presentation.place(els);
   $('bdZ').textContent = Math.round(view.z * 100) + '%';
   studentView.publish();
   if (lasers.length) draw();
 }
-function drawBg(c, x0, y0, w, h, z){
-  if (bg !== 'grid') return; var s = 24; if (s * z < 7) s *= 5;
+function drawBg(c, x0, y0, w, h, z, grid){
+  if (grid !== 'grid') return; var s = 24; if (s * z < 7) s *= 5;
   c.lineWidth = 1 / z; c.strokeStyle = '#D9E4F2'; c.beginPath();
   for (var x = Math.floor(x0 / s) * s; x < x0 + w; x += s) { c.moveTo(x, y0); c.lineTo(x, y0 + h); }
   for (var y = Math.floor(y0 / s) * s; y < y0 + h; y += s) { c.moveTo(x0, y); c.lineTo(x0 + w, y); }
@@ -391,7 +402,7 @@ function drawEl(c, e){
     c.fillStyle = col; c.font = '700 ' + LFS + 'px ' + FONT; c.textBaseline = 'middle'; c.fillText(linkLabel(e), e.x + 16, ay + 1);
     c.fillRect(e.x + 16, ay + LFS * .62, ls.tw, 1.5); }
   else if (e.t === 'tpl') { templates.draw(c, e); }
-  else if (e.t === 'img') { var o = imgFor(e.src);
+  else if (e.t === 'img' && images) { var o = images.get(e.src);
     if (o.ok) c.drawImage(o.img, e.x, e.y, e.ww, e.hh);
     else { c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = '#B7AFC9'; c.strokeRect(e.x, e.y, e.ww, e.hh);
       c.fillStyle = '#9A92AD'; c.font = '600 14px ' + FONT; c.textBaseline = 'top'; c.fillText(o.err ? 'картинка недоступна' : 'загрузка…', e.x + 8, e.y + 8); } }
@@ -453,38 +464,39 @@ function placeCursors(){
 setInterval(placeCursors, 1500);
 
 /* ── картинки ── */
-function imgFor(src){
-  if (imgs[src]) return imgs[src]; var o = imgs[src] = {img: new Image(), ok: false};
-  o.img.onload = function(){ o.ok = true; draw(); }; o.img.onerror = function(){ o.err = true; draw(); };
-  if (src.indexOf('fig:') === 0) o.img.src = 'assets/fig/' + src.slice(4);
-  else if (src.indexOf('sl:') === 0) o.img.src = library.slideURL(src);
-  else if (src.indexOf('st:') === 0) { o.img.crossOrigin = 'anonymous'; toSign[src.slice(3)] = o; clearTimeout(signT); signT = setTimeout(sign, 30); }
-  return o;
+function mediaStatus(){
+  var failures = images ? images.failures(els) : 0;
+  var pending = images ? images.uploading : 0;
+  var text = pending ? 'Загружаю фото…' : failures ? 'Не удалось загрузить фото или слайд' : '';
+  if (pending > 1) text = 'Загружаю фото (' + pending + ')…';
+  if (!pending && failures > 1) text = 'Не загрузились изображения (' + failures + ')';
+  if ($('bdMediaText').textContent === text) return;
+  $('bdMediaText').textContent = text;
+  $('bdMediaRetry').hidden = !failures || !!pending;
+  $('bdMediaCancel').hidden = !pending;
+  $('bdMediaCancel').textContent = pending > 1 ? 'Отменить все' : 'Отменить';
+  $('bdMedia').hidden = !text;
 }
-async function sign(){
-  var paths = Object.keys(toSign); if (!paths.length) return; var map = toSign; toSign = {};
-  var r = await sb.storage.from('edu-board').createSignedUrls(paths, 6 * 3600);
-  (r.data || []).forEach(function(x){ var o = map[x.path]; if (!o) return; if (x.signedUrl) o.img.src = x.signedUrl; else { o.err = true; draw(); } });
+function closeImages(){
+  if (!images) return;
+  var interrupted = images.uploading;
+  images.close();
+  images = null;
+  exporter.reset();
+  mediaStatus();
+  if (interrupted) toast('Вставка фото отменена при смене доски.');
 }
-function shrink(file){ return new Promise(function(ok){ var im = new Image(), u = URL.createObjectURL(file);
-  im.onload = function(){ var m = 1600, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, m / Math.max(w, h)), c = document.createElement('canvas');
-    c.width = Math.round(w * k); c.height = Math.round(h * k); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function(b){ ok({blob: b || file, w: c.width, h: c.height}); }, 'image/jpeg', .86); };
-  im.onerror = function(){ URL.revokeObjectURL(u); ok(null); }; im.src = u; }); }
+$('bdMediaRetry').onclick = function(){ if (images) images.retry(); };
+$('bdMediaCancel').onclick = function(){ if (images) images.cancel(); };
+function addFile(file, at){
+  if (!images || stage.hidden || $('bdBar').classList.contains('presenting')) return;
+  images.upload(file, at || centerWorld());
+}
 function centerWorld(){ return {x: view.x + W() / 2, y: view.y + H() / 2}; }
-function placeImg(src, w, h, at){ var m = 520 / Math.max(w, h), k = Math.min(1, m) / 1, ww = Math.round(w * Math.min(1, 520 / w)), hh = Math.round(h * ww / w);
+function placeImg(src, w, h, at){
+  var ww = Math.min(520,w), hh = Math.max(1,Math.round(h * ww / w));
   var p = at || centerWorld(); var e = {id: nid(), t: 'img', src: src, x: Math.round(p.x - ww / 2), y: Math.round(p.y - hh / 2), ww: ww, hh: hh};
   commit({k: 'add', els: [e]}, {k: 'del', ids: [e.id]}); setTool('select'); sel = e.id; draw(); }
-async function addFile(file, at){
-  if (!file || !/^image\//.test(file.type)) return; toast('Загружаю картинку…');
-  var s = await shrink(file); if (!s) { toast('Эту картинку не получилось открыть. Попробуйте JPG или PNG.'); return; }
-  var path = board.id + '/' + nid() + '.jpg';
-  var up = await sb.storage.from('edu-board').upload(path, s.blob, {contentType: 'image/jpeg', upsert: false});
-  if (up.error) { toast('Картинка не загрузилась. Проверьте интернет.'); console.error(up.error); return; }
-  var o = imgs['st:' + path] = {img: new Image(), ok: false}; o.img.onload = function(){ o.ok = true; draw(); }; o.img.src = URL.createObjectURL(s.blob);
-  placeImg('st:' + path, s.w, s.h, at); toast('Картинка на доске');
-}
-
 /* ── операции, отмена, сохранение ── */
 function find(id){ for (var i = 0; i < els.length; i++) if (els[i].id === id) return els[i]; return null; }
 function apply(op, remote){
@@ -524,9 +536,9 @@ function syncView(data){
   if (sel && !find(sel)) sel = null; draw();
 }
 function finishSyncView(){ if (pendingView) { var v = pendingView; pendingView = null; syncView(v); } }
-window.addEventListener('beforeunload', function(ev){ if (sync && sync.dirty()) { save(); ev.preventDefault(); ev.returnValue = ''; } });
+window.addEventListener('beforeunload', function(ev){ if ((images && images.uploading) || (sync && sync.dirty())) { save(); ev.preventDefault(); ev.returnValue = ''; } });
 window.addEventListener('pagehide', function(){ if (sync) sync.flush(); });
-window.addEventListener('online', resumeBoard);
+window.addEventListener('online', function(){ if (images) images.retry(); resumeBoard(); });
 window.addEventListener('pageshow', function(ev){ if (ev.persisted) resumeBoard(); });
 document.addEventListener('visibilitychange', resumeBoard);
 function resumeBoard(){
@@ -894,13 +906,21 @@ function insertTpl(el){
 }
 /* ── размещение выбранного задания ── */
 function insertTask(blocks, figure){
-  if (!isT || !board) return;
+  if (!isT || !board || !images) return;
   var c = centerWorld(), list = [];
   var x0 = Math.round(c.x - 380), y = Math.round(c.y - 160), add = function(txt, fs, col){ var e = {id: nid(), t: 'text', x: x0, y: y, s: txt, fs: fs, c: col, by: me.uid}; list.push(e); y += textSize(e).h + fs * .5; };
   blocks.forEach(function(block){ add(...block); });
   var right = Math.max.apply(null, list.map(function(e){ return e.x + textSize(e).w; }));
-  if (figure) { var im = new Image(); im.src = 'assets/fig/' + figure; list.push({id: nid(), t: 'img', src: 'fig:' + figure, x: Math.round(right + 40), y: list[1].y, ww: 360, hh: 270, by: me.uid});
-    im.onload = function(){ var e = find(list[list.length - 1].id); if (!e) return; var n = clone(e); n.hh = Math.round(360 * im.naturalHeight / Math.max(1, im.naturalWidth)); commit({k: 'upd', els: [n]}, {k: 'upd', els: [e]}); draw(); }; }
+  if (figure) { var session = images, entry = session.get('fig:' + figure); list.push({id: nid(), t: 'img', src: 'fig:' + figure, x: Math.round(right + 40), y: list[1].y, ww: 360, hh: 270, by: me.uid});
+    entry.ready.then(function(ok){
+      if (!ok || session !== images) return;
+      var e = find(list[list.length - 1].id);
+      if (!e || e.ww !== 360 || e.hh !== 270) return;
+      var n = clone(e);
+      n.hh = Math.round(360 * entry.img.naturalHeight / Math.max(1,entry.img.naturalWidth));
+      if (n.hh !== e.hh) commit({k:'upd',els:[n]}, {k:'upd',els:[e]});
+    });
+  }
   closePops(); commit({k: 'add', els: list}, {k: 'del', ids: list.map(function(e){ return e.id; })});
   var b = [x0, list[0].y, Math.max(right, figure ? right + 400 : 0), y]; showArea(b[0] - 30, b[1] - 30, b[2] - b[0] + 60, b[3] - b[1] + 60 + (figure ? 120 : 0)); setTool('pen');
 }
@@ -928,10 +948,9 @@ $('bdShow').addEventListener('click', function(){ shareView(); toast('Отпра
 $('bdClear').addEventListener('click', function(){ if (!els.length) return; if (!confirmBox('Очистить доску? Это можно отменить кнопкой «Отменить».')) return;
   var prev = clone(els); commit({k: 'clear'}, {k: 'set', els: prev}); });
 function confirmBox(t){ return window.confirm(t); }
-$('bdExport').addEventListener('click', exportPng);
 stage.addEventListener('dragover', function(ev){ ev.preventDefault(); });
 stage.addEventListener('drop', function(ev){ ev.preventDefault(); var f = ev.dataTransfer.files[0]; if (f) addFile(f, W2(ev)); });
-window.addEventListener('paste', function(ev){ if (!board || editing || $('bdPyPanel').contains(ev.target)) return; var it = [].slice.call((ev.clipboardData || {}).items || []).find(function(i){ return i.type.indexOf('image/') === 0; });
+window.addEventListener('paste', function(ev){ if (!images || editing || ev.target.closest?.('input,textarea,select,[contenteditable],#bdPyPanel')) return; var it = [].slice.call((ev.clipboardData || {}).items || []).find(function(i){ return i.type.indexOf('image/') === 0; });
   if (it) { ev.preventDefault(); addFile(it.getAsFile()); } });
 window.addEventListener('keydown', function(ev){
   if (!board || $('bdPyPanel').contains(document.activeElement) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
@@ -954,16 +973,10 @@ window.addEventListener('keyup', function(ev){ if (ev.key === ' ') { spaceDown =
 window.addEventListener('resize', layout);
 
 /* ── экспорт ── */
-function exportPng(){
-  var b = [1e9, 1e9, -1e9, -1e9]; els.forEach(function(e){ var q = bbox(e); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); });
-  if (!els.length) b = [view.x, view.y, view.x + W(), view.y + H()];
-  var pad = 30, w = b[2] - b[0] + pad * 2, h = b[3] - b[1] + pad * 2, s = Math.min(2, 4000 / Math.max(w, h)), c = document.createElement('canvas');
-  c.width = Math.round(w * s); c.height = Math.round(h * s); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-  g.setTransform(s, 0, 0, s, -(b[0] - pad) * s, -(b[1] - pad) * s); drawBg(g, b[0] - pad, b[1] - pad, w, h, s); els.forEach(function(e){ drawEl(g, e); });
-  try { c.toBlob(function(bl){ var a = document.createElement('a'); a.href = URL.createObjectURL(bl); var d = new Date(); a.download = 'doska-' + ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear() + '.png';
-    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
-  catch (e) { toast('Не получилось сохранить картинку'); }
-}
+var exporter = window.createBoardExport({
+  bounds:bbox, background:drawBg, paint:drawEl, toast:toast,
+  snapshot:function(){ return {images:images,elements:clone(els),grid:bg,viewport:[view.x,view.y,view.x+W(),view.y+H()]}; }
+});
 
 /* ── доски: список, создание, открытие ── */
 function closePops(){ $('bdMenu').hidden = true; $('bdFigs').hidden = true; $('bdSl').hidden = true; $('bdTpl').hidden = true; $('bdTask').hidden = true; }
@@ -1098,9 +1111,13 @@ function renderMenu(){
       $('bmSave').addEventListener('click', async function(){ var t = $('bmRen').value.trim() || 'Доска'; var r = await sb.from('edu_boards').update({title: t}).eq('id', board.id); if (r.error) { toast('Не сохранилось'); return; }
         board.title = t; $('bdTitle').textContent = t; var bb = boards.find(function(x){ return x.id === board.id; }); if (bb) bb.title = t; closePops(); toast('Название сохранено'); });
       $('bmDel').addEventListener('click', async function(){ if (!confirmBox('Удалить доску «' + board.title + '»? Это нельзя отменить.')) return;
-        var imgsList = els.filter(function(e){ return e.t === 'img' && e.src.indexOf('st:') === 0; }).map(function(e){ return e.src.slice(3); });
-        var r = await sb.from('edu_boards').delete().eq('id', board.id); if (r.error) { toast('Не удалилось'); return; }
-        if (imgsList.length) await sb.storage.from('edu-board').remove(imgsList); var sid = board.student_id; if (sync) sync.close(); sync = null; ++openTicket; board = null; dirty = false; closePops(); toast('Доска удалена'); forStudent(sid, false); }); }
+        var target = board, files = images ? images.paths(els) : [];
+        var r = await sb.from('edu_boards').delete().eq('id', target.id);
+        if (r.error) { toast('Не удалилось'); return; }
+        if (files.length) await sb.storage.from('edu-board').remove(files);
+        if (board !== target) return;
+        closeImages();
+        if (sync) sync.close(); sync = null; ++openTicket; board = null; dirty = false; closePops(); toast('Доска удалена'); forStudent(target.student_id, false); }); }
   } else $('bmDraft').addEventListener('click', async function(){ var r = await sb.rpc('edu_board_new', {p_title: 'Черновик ' + fmtD(new Date())}); if (r.error) { toast('Не получилось создать'); return; } closePops(); await loadMine(); openBoard(r.data); });
 }
 async function createBoard(sid, title, lesson){
@@ -1128,6 +1145,7 @@ async function loadMine(){ var r = await sb.rpc('edu_my_boards'); boards = r.dat
 var linkedPupil, pupilSession = false;
 async function openBoard(id){
   var ticket = ++openTicket;
+  closeImages();
   if (sync && sync.dirty()) await sync.flush();
   var r = await sb.rpc('edu_board_get', {p_board: id}); var b = r.data && r.data[0];
   if (ticket !== openTicket) return;
@@ -1135,6 +1153,8 @@ async function openBoard(id){
   if (sync) sync.close(); pendingView = null;
   startedAt = Date.now(); nextView = lastView = pulse = null; tries = 0; draftTimes = {};
   var bl = boards.find(function(x){ return x.id === b.id; }); board = {id: b.id, student_id: b.student_id, title: b.title, lesson_id: bl ? bl.lesson_id : null}; els = (b.data && b.data.els) || []; bg = (b.data && b.data.bg) || 'grid';
+  images = window.EDU_BOARD_IMAGES.create({boardId:b.id,storage:sb.storage.from('edu-board'),
+    library:library,redraw:draw,place:placeImg,toast:toast});
   var pupil = students.find(function(student){ return student.id === b.student_id; });
   linkedPupil = pupil?.user_id;
   if (taskPicker) taskPicker.reset(pupil);
@@ -1181,7 +1201,7 @@ async function checkNew(){
 checkNew.seen = {};
 window.addEventListener('pointerup', function(){ if (!act) finishSyncView(); });
 window.addEventListener('keyup', function(){ if (!editing && !mathEd && !linkEd) finishSyncView(); });
-window.__board = {flush:save,pending:function(){ return !!(sync && sync.dirty()); },els: function(){ return els; }, board: function(){ return board; }, view: function(){ return view; }, exp: function(){ return exportPng(); }, mf: MF, tplAnchors: templates.anchors, imgOk: function(src){ return !!(imgs[src] && imgs[src].ok); }};   // для автотестов
+window.__board = {flush:save,pending:function(){ return !!(sync && sync.dirty()); },els: function(){ return els; }, board: function(){ return board; }, view: function(){ return view; }, exp: exporter.download, mf: MF, tplAnchors: templates.anchors, imgOk: function(src){ return !!images && images.has(src); }};   // для автотестов
 
 K.state.then(async function(st){
   if (!st || !st.session || !K.sb) return; sb = K.sb; document.body.classList.add('board-page');
